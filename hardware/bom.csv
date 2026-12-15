@@ -1,0 +1,30 @@
+reference,quantity,part,note
+U1,1,ESP32-S3-DevKitC-1 N16R8,with terminal adapter
+U2,1,Display 2.8 inch ILI9341 + XPT2046,leave SDO open
+U3,1,Step-down 12 V to 5 V,set MP1584 to 5.0 V before connecting; PCB: Traco TSR 1-2450
+"U4, U5",2,MAX31855 breakout,"U4 burner pot, U5 flue"
+"U6, T1",1,ZMCT103C,primary conductor = L of the ignition
+U7,1,"Relay module 4 channels, 12 V coils, H/L jumpers",all jumpers to high
+U8,1,Mean Well HDR-60-12,DIN rail
+KIGN,1,"Coupling relay 12 V DC, 230 V contact","e.g. Finder 38 series, DIN rail"
+M1,1,"Motorized ball valve CR502, 1/4 inch",AC/DC 9-24 V version
+Y1,1,"Solenoid valve 1/4 inch, 12 V DC, NC","direct acting, NBR or FKM"
+"TC1, TC2",2,Sheathed thermocouple type K,"TC1 standard connector, TC2 miniature connector"
+B1,1,DS18B20,optional
+S0,1,Emergency stop with 2 NC contacts,"11-12 valve branch, 21-22 feedback"
+"S1, S2",2,"Push button, NO","start/stop, acknowledge"
+BZ1,1,Active buzzer 5 V,
+Q1,1,BC547,buzzer driver
+R1-R6,6,Resistor 10 kOhm,"R1-R4 pull-down relay inputs, R5/R6 pull-up end positions"
+R7,1,Resistor 4.7 kOhm,1-Wire pull-up
+R8,1,Resistor 1 kOhm,base of Q1
+C1,1,Electrolytic capacitor 470 uF / 25 V,valve branch
+"D1, D2",2,1N4007,"freewheeling for KIGN coil and solenoid valve (D2 directly at the valve)"
+F1,1,Fuse 2 A,12 V valve branch
+F2,1,Fuse T 1 A,230 V ignition
+X1,1,IEC C14 with fuse T 2 A and switch,
+X2,1,"Wieland GST18, 3-pole",
+X3,1,"M12 A-coded, 5-pin",ball valve
+X4,1,"M8, 3-pin",solenoid valve
+"X5, X6",2,Thermocouple socket type K,"X5 standard, X6 miniature"
+X7,1,"M8, 4-pin",room sensor

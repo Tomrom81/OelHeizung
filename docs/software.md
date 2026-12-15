@@ -1,40 +1,40 @@
-# Software: Steuerlogik und PC-Tests (Stand 15.12.2026)
+# Software: control logic and PC tests (as of 2026-12-15)
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| `src/oven_controller.h` | Zustandsmaschine mit allen Schutzfunktionen, ohne Hardwarezugriff |
-| `test/oven_sim.h` | Vereinfachtes Ofenmodell mit einspeisbaren Fehlern |
-| `test/test_oven.cpp` | 39 gezielte Testfälle und ein Zufallstest |
+| `src/oven_controller.h` | State machine with all protective functions, no hardware access |
+| `test/oven_sim.h` | Simplified stove model with fault injection |
+| `test/test_oven.cpp` | 39 directed test cases and one random test |
 
-Starten (Linux, macOS, WSL):
+Running (Linux, macOS, WSL):
 
-    make test              # 1000 Zufallsläufe
+    make test              # 1000 random runs
     make test RUNS=5000
 
-## Ergebnis
-- Alle 39 Testfälle und 5000 Zufallsläufe (rund 43 000 simulierte Stunden, höchstens ein Hardwarefehler je Lauf) bestanden.
-- Gegenprobe: 10 Schutzfunktionen einzeln entfernt, jedes Mal schlugen Tests fehl.
-- Das belegt die Logik gegenüber dem Modell, nicht die Sicherheit am echten Ofen. Modell und Schwellwerte sind Annahmen.
+## Result
+- All 39 test cases and 5000 random runs (about 43,000 simulated hours, at most one hardware fault per run) passed.
+- Counter-check: 10 protective functions were removed one at a time, and tests failed every time. This was done before manual mode was added.
+- This verifies the logic against the model, not safety on the real stove. Model and thresholds are assumptions.
 
-## Ergänzungen gegenüber dem ersten Konzept
-1. **70 s Wartezeit zwischen Kugelhahn und Magnetventil**, damit der Kondensator geladen ist. Schließt die Lücke bei Stromausfall direkt nach dem Start.
-2. **Kugelhahn nachladen:** Bleibt er mit leerem Kondensator offen, lädt Quittieren ihn nach und schließt ihn. Das Magnetventil bleibt dabei zu.
-3. **Flammenverlust relativ bewertet** (12 % des Anstiegs, mindestens 6 K in 120 s) statt fester 30 K. Der feste Wert reagierte kurz nach dem Start zu spät.
-4. **Mindestsperre 2 h** nach jeder Ölzufuhr, unabhängig vom Brennkorbfühler.
-5. **Im Fehler stoppt der Heartbeat**, das Watchdog-Relais trennt die Ventile zusätzlich.
-6. **Fehler bleiben über Aus/Ein gespeichert**, ein Neustart im Betrieb führt zur Sperre.
-7. **Zündung aus bei Fehler und Abschalten** (bestätigt 15.12.2026).
-8. **Handbetrieb** (Definition 15.12.2026): Start/Stopp per Taster, Zündung dauerhaft ein (der Thermostat am Brennkorb schaltet den Funken ab), beide Ventile offen. Raumregelung und Home Assistant sind ohne Einfluss. Startablauf und Schutzabschaltungen bleiben aktiv. Start bei warmem Ofen wird verworfen, Umschalten auf Hand startet nicht.
+## Additions to the first concept
+1. **70 s wait between ball valve and solenoid valve** so that the capacitor is charged. Closes the gap on power loss right after the start.
+2. **Ball valve recharge:** if it stays open with an empty capacitor, acknowledging recharges and closes it. The solenoid valve stays closed meanwhile.
+3. **Flame loss is judged relative to the rise** (12 % of the rise, at least 6 K within 120 s) instead of a fixed 30 K. The fixed value reacted too late shortly after the start.
+4. **Minimum lockout of 2 h** after any oil flow, independent of the pot sensor.
+5. **The heartbeat stops on a fault**, so the watchdog relay cuts the valves as well.
+6. **Faults survive power cycling**; a reboot while firing leads to a lockout.
+7. **Ignition off on a fault and on shutdown** (confirmed 2026-12-15).
+8. **Manual mode** (defined 2026-12-15): start/stop by button, ignition permanently on (the thermostat at the burner pot switches the spark off), both valves open. Room control and Home Assistant have no influence. Start sequence and safety shutdowns stay active. A start on a warm stove is dropped; switching to manual does not start.
 
-## In der Messphase zu bestimmen
-Kalt-Schwellen, Abkühlzeit, Zündstrom-Schwelle, Zeit bis zur Flamme, Rauchrohr-Anstieg und -Schwankung, Maximaltemperaturen. Alles steht in `Config`.
+## To be determined in the measurement phase
+Cold thresholds, cool-down time, ignition current threshold, time to flame, flue temperature rise and fluctuation, maximum temperatures. All of them are in `Config`.
 
-## Für die ESPHome-Einbindung
-- `step()` etwa alle 100 ms aufrufen, Eingänge entprellt, MAX31855-Fehler als `NAN`.
-- `persist()` bei Änderung sofort und vor dem Setzen der Ausgänge in den Flash schreiben. ESPHome speichert sonst verzögert, daher `global_preferences->sync()` aufrufen.
-- `heartbeat` auf GPIO 42 ausgeben, nur aus dieser Schleife. Die Ladungspumpe auf 5 Hz auslegen oder den Takt erhöhen.
+## Notes for the ESPHome integration
+- Call `step()` about every 100 ms, with debounced inputs and MAX31855 faults passed as `NAN`.
+- Write `persist()` to flash immediately on change and before applying the outputs. ESPHome delays writes by default, so call `global_preferences->sync()`.
+- Output `heartbeat` on GPIO 42, from this loop only. Design the charge pump for 5 Hz or increase the rate.
 
-## Offen
-- Bei defektem Fühler oder Steuergerät ist auch der Handbetrieb gesperrt (Notbetrieb nicht vorgesehen).
-- Ein undichtes oder hängendes Magnetventil wird nicht erkannt, weil es keine Rückmeldung hat. Der Kugelhahn sperrt dann allein.
-- Kondensator-Verhalten des CR502 am Tisch prüfen (Ladezeit, Verhalten bei zu kurzer Ladung).
+## Known limits
+- With a defective sensor or controller, manual mode is locked as well (no emergency operation intended).
+- A leaking or stuck solenoid valve is not detected because it has no feedback. The ball valve then blocks alone.
+- Check the CR502 capacitor behaviour on the bench (charging time, behaviour after too short a charge).

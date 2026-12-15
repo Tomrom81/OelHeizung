@@ -1,22 +1,24 @@
-# Ölofen-Automatisierung
+# Oil Stove Automation
 
-Steuerung für einen Ölofen mit Verdampferbrenner: ESP32-S3 mit Display, zwei Ventilen in der Ölleitung, Flammenüberwachung und Anbindung an Home Assistant.
+Controller for an oil stove with a vaporizing pot burner: ESP32-S3 with display, two valves in the oil line, flame monitoring and Home Assistant integration.
 
-> **Stand: Entwicklung.** Die Steuerlogik ist nur am PC gegen ein vereinfachtes Ofenmodell getestet. Alle Schwellwerte sind Annahmen. Nicht am Ofen betreiben, bevor Messphase und Abklärung mit dem Rauchfangkehrer erledigt sind.
+> **Status: in development.** The control logic has only been tested on a PC against a simplified stove model. All thresholds are assumptions. Do not operate it on the stove before the measurement phase is complete and the chimney sweep has been consulted.
 
-## Aufbau des Repos
+## Repository layout
 
-| Ordner / Datei | Inhalt |
+| Folder / file | Content |
 |---|---|
-| [`docs/konzept.md`](docs/konzept.md) | Ausgangslage, Grundprinzip, Komponenten, Ölweg |
-| [`docs/architektur.md`](docs/architektur.md) | Systemübersicht, Zustandsautomat, Schutzebenen |
-| [`docs/software.md`](docs/software.md) | Steuerlogik, Tests, Hinweise für ESPHome |
-| [`docs/entscheidungen.md`](docs/entscheidungen.md) | Getroffene Entscheidungen mit Begründung |
-| [`docs/offene-punkte.md`](docs/offene-punkte.md) | Offene Punkte und nächste Schritte |
-| [`hardware/`](hardware/README.md) | Pinbelegung, Steckverbinder, Netzliste, Stückliste, Schaltplan, Platine |
-| `src/` | Steuerlogik (C++, ohne Hardwarezugriff) |
-| `test/` | Ofenmodell und PC-Tests |
+| [`docs/concept.md`](docs/concept.md) | Starting point, basic principle, components, oil path |
+| [`docs/architecture.md`](docs/architecture.md) | System overview, state machine, protection layers |
+| [`docs/software.md`](docs/software.md) | Control logic, tests, notes for ESPHome |
+| [`docs/decisions.md`](docs/decisions.md) | Decisions and their reasons |
+| [`docs/open-items.md`](docs/open-items.md) | Open items and next steps |
+| [`hardware/`](hardware/README.md) | Pinout, connectors, netlist, BOM, schematic, PCB |
+| `src/` | Control logic (C++, no hardware access) |
+| `test/` | Stove model and PC tests |
 
-## Tests starten
+Project language is English.
+
+## Running the tests
 
     make test

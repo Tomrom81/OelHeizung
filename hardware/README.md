@@ -1,18 +1,18 @@
 # Hardware
 
-| Datei / Ordner | Inhalt |
+| File / folder | Content |
 |---|---|
-| [`pinbelegung.md`](pinbelegung.md) | GPIO-Belegung des DevKitC-1 |
-| [`steckverbinder.md`](steckverbinder.md) | Stecker X1–X7 |
-| [`netzliste.csv`](netzliste.csv) | Netze aus dem Stromlaufplan Rev. 0.1 |
-| [`stueckliste.csv`](stueckliste.csv) | Bauteile aus dem Stromlaufplan Rev. 0.1 |
-| [`schaltplan/`](schaltplan/README.md) | Stromlaufpläne je Revision |
-| [`platine/`](platine/README.md) | Trägerplatine |
+| [`pinout.md`](pinout.md) | GPIO assignment of the DevKitC-1 |
+| [`connectors.md`](connectors.md) | Connectors X1–X7 |
+| [`netlist.csv`](netlist.csv) | Nets from schematic Rev. 0.1, English names |
+| [`bom.csv`](bom.csv) | Parts from schematic Rev. 0.1 |
+| [`schematic/`](schematic/README.md) | Schematics by revision |
+| [`pcb/`](pcb/README.md) | Carrier board |
 
-## Versorgung
-- 12-V-Hutschienennetzteil → Step-down auf 5 V → 5V-Pin des DevKitC. Die 3,3 V für Module und Logik kommen vom Regler des DevKitC.
-- Ventilzweig: +12 V → F1 → Watchdog-Relais K4 → Not-Aus S0 → K2/K3 → Ventile
-- Freilaufdiode am Magnetventil, Elko 470 µF am Ventilzweig
+## Supply
+- 12 V DIN rail supply → step-down to 5 V → 5V pin of the DevKitC. The 3.3 V for modules and logic come from the DevKitC regulator.
+- Valve branch: +12 V → F1 → watchdog relay K4 → emergency stop S0 → K2/K3 → valves
+- Freewheeling diode at the solenoid valve, 470 µF electrolytic capacitor on the valve branch
 
-## Regel
-230 V nur auf der Hutschiene und an X1/X2. Arbeiten an 230 V gehören in fachkundige Hände.
+## Rule
+230 V only on the DIN rail and at X1/X2. Work on 230 V must be done by a qualified person.
