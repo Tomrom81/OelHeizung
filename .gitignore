@@ -1,0 +1,3 @@
+build/
+.esphome/
+secrets.yaml
