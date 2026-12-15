@@ -16,6 +16,7 @@ Controller for an oil stove with a vaporizing pot burner: ESP32-S3 with display,
 | [`hardware/`](hardware/README.md) | Pinout, connectors, netlist, BOM, schematic, PCB |
 | `src/` | Control logic (C++, no hardware access) |
 | `test/` | Stove model and PC tests |
+| [`wokwi/`](wokwi/README.md) | Virtual setup for wokwi.com |
 
 Project language is English.
 

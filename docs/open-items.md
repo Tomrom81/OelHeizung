@@ -11,7 +11,8 @@
 ## Software
 - [x] Control logic with PC tests
 - [ ] ESPHome integration and display on the PC
-- [ ] Pinout and boot behaviour in Wokwi
+- [ ] Wokwi demo with the control logic: files are in `wokwi/`, first run in Wokwi pending
+- [ ] Pinout and boot behaviour of the ESPHome firmware in Wokwi
 - [ ] ESP32 on the bench with buttons, potentiometers and LEDs
 
 ## Hardware

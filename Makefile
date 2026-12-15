@@ -11,4 +11,8 @@ build/test_oven: test/test_oven.cpp test/oven_sim.h src/oven_controller.h
 clean:
 	rm -rf build
 
-.PHONY: test clean
+# The Wokwi folder needs its own copies because Wokwi cannot reference files outside a project
+wokwi:
+	cp src/oven_controller.h test/oven_sim.h wokwi/
+
+.PHONY: test clean wokwi

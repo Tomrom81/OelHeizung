@@ -325,7 +325,8 @@ class Controller {
     if (pot_ >= c_.pot_cold_c || flue_ >= c_.flue_cold_c) { dbg_block_ = DebugBlock::WARM_OR_NO_SENSOR; return; }
     enabled_ = false;
     dbg_ = DebugRequest();
-    dbg_prev_ = DebugRequest{true, true, true, true, true};  // requests already set on entry do not count
+    // requests already set on entry do not count
+    dbg_prev_.ignition = dbg_prev_.ball_valve = dbg_prev_.solenoid = dbg_prev_.buzzer = dbg_prev_.heartbeat_off = true;
     dbg_idle_ = dbg_ign_ms_ = dbg_bv_ms_ = dbg_oil_ms_ = 0;
     dbg_oil_ = dbg_released_ = false;
     go(State::DEBUG);

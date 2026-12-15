@@ -1,0 +1,558 @@
+{
+  "version": 1,
+  "author": "Thomas Roubal",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "flashSize": "16",
+        "psramSize": "8",
+        "psramType": "octal"
+      }
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd",
+      "top": -60,
+      "left": -260,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_ign",
+      "top": 56.35,
+      "left": 150,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_ign",
+      "top": 20,
+      "left": 240,
+      "attrs": {
+        "color": "yellow",
+        "label": "Ignition"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_bv",
+      "top": 118.35,
+      "left": 150,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bv",
+      "top": 82,
+      "left": 240,
+      "attrs": {
+        "color": "blue",
+        "label": "Ball valve"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_sv",
+      "top": 180.35,
+      "left": 150,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_sv",
+      "top": 144,
+      "left": 240,
+      "attrs": {
+        "color": "green",
+        "label": "Solenoid"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_hb",
+      "top": 242.35,
+      "left": 150,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_hb",
+      "top": 206,
+      "left": 240,
+      "attrs": {
+        "color": "white",
+        "label": "Heartbeat"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz",
+      "top": 60,
+      "left": 330,
+      "attrs": {
+        "volume": "0.1"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_pot_t",
+      "top": -176,
+      "left": -30,
+      "attrs": {
+        "text": "Pot 0-400 C"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_t",
+      "top": -150,
+      "left": -30,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_flue_t",
+      "top": -176,
+      "left": 80,
+      "attrs": {
+        "text": "Flue 0-300 C"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "flue_t",
+      "top": -150,
+      "left": 80,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_spark",
+      "top": -176,
+      "left": 190,
+      "attrs": {
+        "text": "Spark 0-50 mA"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "spark",
+      "top": -150,
+      "left": 190,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "start",
+      "top": 330,
+      "left": -250,
+      "attrs": {
+        "color": "green",
+        "label": "Start / stop"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "ack",
+      "top": 330,
+      "left": -150,
+      "attrs": {
+        "color": "blue",
+        "label": "Acknowledge"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw_estop",
+      "top": 310,
+      "left": 150,
+      "attrs": {
+        "value": "",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_estop",
+      "top": 318,
+      "left": 200,
+      "attrs": {
+        "text": "Emergency stop: right = pressed"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw_demand",
+      "top": 362,
+      "left": 150,
+      "attrs": {
+        "value": "",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_demand",
+      "top": 370,
+      "left": 200,
+      "attrs": {
+        "text": "Heat demand: right = yes"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw_source",
+      "top": 414,
+      "left": 150,
+      "attrs": {
+        "value": "",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_source",
+      "top": 422,
+      "left": 200,
+      "attrs": {
+        "text": "Inputs: left = model, right = pots"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw_bv_closed",
+      "top": 430,
+      "left": -250,
+      "attrs": {
+        "value": "",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_bv_closed",
+      "top": 438,
+      "left": -200,
+      "attrs": {
+        "text": "BV end closed: left = closed"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw_bv_open",
+      "top": 482,
+      "left": -250,
+      "attrs": {
+        "value": "",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t_bv_open",
+      "top": 490,
+      "left": -200,
+      "attrs": {
+        "text": "BV end open: right = open"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "lcd:VCC",
+      "esp:3V3.1",
+      "red",
+      []
+    ],
+    [
+      "lcd:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "lcd:CS",
+      "esp:10",
+      "orange",
+      []
+    ],
+    [
+      "lcd:RST",
+      "esp:RST",
+      "gray",
+      []
+    ],
+    [
+      "lcd:D/C",
+      "esp:9",
+      "purple",
+      []
+    ],
+    [
+      "lcd:MOSI",
+      "esp:11",
+      "blue",
+      []
+    ],
+    [
+      "lcd:SCK",
+      "esp:12",
+      "gold",
+      []
+    ],
+    [
+      "lcd:LED",
+      "esp:3V3.2",
+      "red",
+      []
+    ],
+    [
+      "esp:39",
+      "r_ign:1",
+      "yellow",
+      []
+    ],
+    [
+      "r_ign:2",
+      "led_ign:A",
+      "yellow",
+      []
+    ],
+    [
+      "led_ign:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:40",
+      "r_bv:1",
+      "blue",
+      []
+    ],
+    [
+      "r_bv:2",
+      "led_bv:A",
+      "blue",
+      []
+    ],
+    [
+      "led_bv:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:41",
+      "r_sv:1",
+      "green",
+      []
+    ],
+    [
+      "r_sv:2",
+      "led_sv:A",
+      "green",
+      []
+    ],
+    [
+      "led_sv:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:42",
+      "r_hb:1",
+      "gray",
+      []
+    ],
+    [
+      "r_hb:2",
+      "led_hb:A",
+      "gray",
+      []
+    ],
+    [
+      "led_hb:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:2",
+      "bz:2",
+      "orange",
+      []
+    ],
+    [
+      "bz:1",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "pot_t:SIG",
+      "esp:8",
+      "limegreen",
+      []
+    ],
+    [
+      "pot_t:VCC",
+      "esp:3V3.1",
+      "red",
+      []
+    ],
+    [
+      "pot_t:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "flue_t:SIG",
+      "esp:7",
+      "limegreen",
+      []
+    ],
+    [
+      "flue_t:VCC",
+      "esp:3V3.1",
+      "red",
+      []
+    ],
+    [
+      "flue_t:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "spark:SIG",
+      "esp:1",
+      "limegreen",
+      []
+    ],
+    [
+      "spark:VCC",
+      "esp:3V3.1",
+      "red",
+      []
+    ],
+    [
+      "spark:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "start:1.r",
+      "esp:6",
+      "green",
+      []
+    ],
+    [
+      "start:2.r",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ack:1.r",
+      "esp:16",
+      "green",
+      []
+    ],
+    [
+      "ack:2.r",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "sw_estop:2",
+      "esp:47",
+      "green",
+      []
+    ],
+    [
+      "sw_estop:1",
+      "esp:GND.4",
+      "black",
+      []
+    ],
+    [
+      "sw_demand:2",
+      "esp:38",
+      "green",
+      []
+    ],
+    [
+      "sw_demand:3",
+      "esp:GND.4",
+      "black",
+      []
+    ],
+    [
+      "sw_source:2",
+      "esp:48",
+      "green",
+      []
+    ],
+    [
+      "sw_source:3",
+      "esp:GND.4",
+      "black",
+      []
+    ],
+    [
+      "sw_bv_closed:2",
+      "esp:5",
+      "green",
+      []
+    ],
+    [
+      "sw_bv_closed:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "sw_bv_open:2",
+      "esp:4",
+      "green",
+      []
+    ],
+    [
+      "sw_bv_open:3",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
