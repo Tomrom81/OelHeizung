@@ -23,7 +23,9 @@ struct Sim {
   bool emi = true;
 
   // User input
-  bool mains = true, estop = false, btn_ss = false, btn_ack = false, demand = true, manual = false;
+  bool mains = true, estop = false, btn_ss = false, btn_ack = false, demand = true, manual = false, debug = false;
+  oven::DebugRequest dbg;
+  float ct_lag = 0, ct_on = 0;  // delay of the current measurement after the spark stops
 
   // Metric: oil entering the hot pot without flame and without spark (deflagration hazard)
   float hot_unburnt_ml = 0, max_cold_oil_ml = 0;
@@ -70,11 +72,12 @@ struct Sim {
     i.pot_c = f_pot_open ? NAN : (f_pot_short ? ambient : pot) + rnd(-1, 1);
     i.flue_c = f_flue_open ? NAN : (f_flue_short ? ambient : flue) + rnd(-3, 3);
     if (emi && spark) { if (rnd(0, 1) < 0.1f) i.pot_c = NAN; if (rnd(0, 1) < 0.1f) i.flue_c = NAN; }
-    i.spark_ma = spark ? rnd(30, 50) : rnd(0, 4);
+    ct_on = spark ? ct_lag : std::max(0.f, ct_on - 0.1f);
+    i.spark_ma = spark || ct_on > 0 ? rnd(30, 50) : rnd(0, 4);
     i.bv_open = f_both_endpos || (!f_wire_endpos && bv_pos >= 0.99f);
     i.bv_closed = f_both_endpos || (!f_wire_endpos && bv_pos <= 0.01f);
     i.estop_ok = !estop;
-    i.btn_start_stop = btn_ss; i.btn_ack = btn_ack; i.heat_demand = demand; i.manual = manual;
+    i.btn_start_stop = btn_ss; i.btn_ack = btn_ack; i.heat_demand = demand; i.manual = manual; i.debug = debug; i.dbg = dbg;
     return i;
   }
 };

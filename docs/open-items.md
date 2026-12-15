@@ -5,7 +5,7 @@
 - [ ] **Room sensor on GPIO 38:** depending on the board revision, the RGB LED is connected there. Check the revision of the purchased board, otherwise use GPIO 48.
 - [ ] Decide on the system voltage (12 V or 24 V) and order a matching solenoid valve. Rev. 0.1 is drawn for 12 V.
 - [ ] Review the Rev. 0.1 netlist
-- [ ] Decide how manual/automatic is selected (proposal: display)
+- [ ] Decide how manual/automatic/debug is selected (proposal: display)
 - [ ] Record the stove's type plate and a photo of the regulator
 
 ## Software

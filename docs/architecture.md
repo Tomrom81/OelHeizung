@@ -67,7 +67,9 @@ stateDiagram-v2
   FAULT --> RECH: acknowledged, ball valve open
 ```
 
-In addition, any failure leads from any state to **Fault**.
+In addition, any failure leads from any state except Debug to **Fault**. In Debug only the emergency stop does so directly.
+
+**Debug** is entered from Init, Ready, Cooling down or Fault (stove clean and cold) and left to Init, Recharging ball valve or Fault. See [software](software.md#debug-mode).
 
 | State | Ignition | Ball valve | Solenoid valve | Heartbeat |
 |---|---|---|---|---|
@@ -77,6 +79,7 @@ In addition, any failure leads from any state to **Fault**.
 | Start: waiting for flame, Running | on¹ | open | open | running |
 | Recharging ball valve | off | open | closed | running |
 | Fault | off | closed | closed | **stopped** |
+| Debug | on request | on request | on request | running, can be stopped on request |
 
 ¹ The relay stays on; the thermostat at the burner pot switches the spark off. If sparking resumes while running, the flame is considered lost.
 

@@ -24,10 +24,15 @@ struct Rig {
     if (s.mains && !hang) { o = c->step(ms, s.read()); nvs = c->persist(); }
     if (!s.mains) o = Outputs();
     // Safety check against the TRUE state of the model
-    if (o.solenoid && !prev_sv) { sv_opens++; CHECK(s.pot < 55); CHECK(s.spark); CHECK(s.bv_pos > .99f); CHECK(s.bv_cap > 59); }
-    if (o.solenoid) CHECK(o.ball_valve);
+    const bool dbg = s.mains && c->state() == State::DEBUG;
+    if (dbg) {  // debug mode: oil only into a cold pot, no spark into a warm pot holding oil
+      CHECK(!s.flowing || s.pot < 60);
+      CHECK(!(s.spark && !s.flame && s.oil > 0.5f && s.pot > 60));
+    }
+    if (!dbg && o.solenoid && !prev_sv) { sv_opens++; CHECK(s.pot < 55); CHECK(s.spark); CHECK(s.bv_pos > .99f); CHECK(s.bv_cap > 59); }
+    if (!dbg && o.solenoid) CHECK(o.ball_valve);
     if (s.mains && !hang && c->state() == State::FAULT) CHECK(!o.solenoid && !o.ball_valve && !o.ignition && o.alarm);
-    prev_sv = o.solenoid;
+    prev_sv = o.solenoid && !dbg;
     s.step(0.1f, o);
     CHECK(s.hot_unburnt_ml < 30);
   }
@@ -83,6 +88,9 @@ static void directed() {
   test("Ball valve stuck open: solenoid valve blocks", [] { Rig r; r.to_run(); r.s.f_bv_jam = true; r.press_ss(); expect_fault(r, Fault::BV_NOT_CLOSED, 30); });
   test("Ball valve relay welded: watchdog relay closes the valve", [] { Rig r; r.to_run(); r.s.f_bv_welded = true; r.press_ss(); expect_fault(r, Fault::BV_NOT_CLOSED, 30); CHECK(r.s.bv_pos == 0); });
   test("Solenoid relay welded: ball valve blocks", [] { Rig r; r.to_run(); r.s.f_sv_welded = true; r.press_ss(); r.run(15); CHECK(r.dry()); });
+  test("Solenoid relay welded at start: fire before release detected, lockout", [] {
+    Rig r; r.run(15); r.s.f_sv_welded = true; r.press_ss(); expect_fault(r, Fault::HOT_AT_START, 150); r.s.debug = true; r.run(5); CHECK(r.c->state() == State::FAULT);
+    r.press_ack(); CHECK(r.c->state() == State::COOLDOWN); CHECK(r.c->cooldown_left_ms() > 7000000); });
   test("Ignition relay welded", [] { Rig r; r.run(15); r.s.f_ign_welded = true; expect_fault(r, Fault::SPARK_STUCK, 20); });
   test("End position connector unplugged", [] { Rig r; r.to_run(); r.s.f_wire_endpos = true; expect_fault(r, Fault::BV_NOT_OPEN, 20); });
   test("Both end positions active", [] { Rig r; r.to_run(); r.s.f_both_endpos = true; expect_fault(r, Fault::BV_IMPLAUSIBLE, 5); });
@@ -116,6 +124,50 @@ static void directed() {
   test("Switching manual/auto while running", [] {
     Rig r; r.to_run(); r.s.manual = true; r.s.demand = false; r.run(600); CHECK(r.c->state() == State::RUN);
     r.s.manual = false; r.run(10); CHECK(r.dry()); CHECK(r.c->state() == State::COOLDOWN); });
+  test("Slow current measurement does not cause a false spark alarm", [] {
+    Rig r; r.s.ct_lag = 2; r.run(15); r.press_ss(); CHECK(r.until(State::START_BV, 60)); r.run(30); r.press_ss(); CHECK(r.until(State::READY, 120)); });
+  test("Debug: every output switches on and off on its own", [] {
+    Rig r; r.run(15); r.s.debug = true; r.run(1); CHECK(r.c->state() == State::DEBUG);
+    CHECK(!r.o.ignition && !r.o.ball_valve && !r.o.solenoid && !r.o.alarm);
+    r.s.dbg.ignition = true; r.run(1); CHECK(r.o.ignition && !r.o.ball_valve && !r.o.solenoid); r.s.dbg.ignition = false; r.run(1); CHECK(!r.o.ignition);
+    r.s.dbg.solenoid = true; r.run(60); CHECK(r.o.solenoid && !r.o.ball_valve); r.s.dbg.solenoid = false; r.run(1); CHECK(!r.o.solenoid);
+    r.s.dbg.buzzer = true; r.run(1); CHECK(r.o.alarm); r.s.dbg.buzzer = false; r.run(1); CHECK(!r.o.alarm);
+    r.s.dbg.ball_valve = true; r.run(80); CHECK(r.o.ball_valve && r.s.bv_pos == 1); r.s.dbg.ball_valve = false; r.run(10); CHECK(r.s.bv_pos == 0);
+    r.s.debug = false; r.run(5); CHECK(r.c->state() == State::READY); CHECK(r.s.oil == 0);
+    r.press_ss(); CHECK(r.until(State::RUN, 900)); });
+  test("Debug: not available while running or before cool-down", [] {
+    Rig r; r.to_run(); r.s.debug = true; r.run(5); CHECK(r.c->state() == State::RUN); r.s.debug = false; r.press_ss(); r.run(20);
+    r.s.debug = true; r.run(5); CHECK(r.c->state() == State::COOLDOWN); CHECK(r.c->debug_block() == DebugBlock::STOVE_NOT_CLEAN); });
+  test("Debug: both valves open, oil limited, then check-pot alarm", [] {
+    Rig r; r.run(15); r.s.debug = true; r.run(1); r.s.dbg.ball_valve = true; r.run(10); r.s.dbg.solenoid = true; r.run(10); CHECK(r.s.flowing);
+    r.run(60); CHECK(r.dry()); CHECK(r.c->debug_block() == DebugBlock::OIL_LIMIT); CHECK(r.s.oil < 6.5f);
+    r.s.dbg = DebugRequest(); r.s.debug = false; CHECK(r.until(State::FAULT, 100)); CHECK(r.c->fault() == Fault::ABORTED_WITH_OIL);
+    r.run(10); CHECK(r.s.bv_pos == 0); r.press_ack(); CHECK(r.c->state() == State::COOLDOWN); });
+  test("Debug: sensor missing, single outputs work, oil path refused", [] {
+    Rig r; r.s.f_pot_open = true; r.run(15); CHECK(r.c->fault() == Fault::POT_SENSOR); r.s.debug = true; r.run(1);
+    r.s.dbg.ignition = true; r.run(1); CHECK(r.o.ignition); r.s.dbg.ball_valve = true; r.run(80); CHECK(r.o.ball_valve);
+    r.s.dbg.solenoid = true; r.run(5); CHECK(!r.o.solenoid); CHECK(r.c->debug_block() == DebugBlock::WARM_OR_NO_SENSOR);
+    r.s.debug = false; r.run(20); CHECK(r.c->fault() == Fault::POT_SENSOR); CHECK(r.s.bv_pos == 0); });
+  test("Debug: welded solenoid relay, oil burns: detected and closed", [] {
+    Rig r; r.run(15); r.s.f_sv_welded = true; r.s.debug = true; r.run(1); r.s.dbg.ignition = r.s.dbg.ball_valve = true;
+    CHECK(r.until(State::FAULT, 150)); CHECK(r.c->fault() == Fault::ABORTED_WITH_OIL); r.run(10); CHECK(r.dry()); CHECK(!r.o.ignition); });
+  test("Debug: same, ball valve switched off before it was charged", [] {
+    Rig r; r.run(15); r.s.f_sv_welded = true; r.s.debug = true; r.run(1); r.s.dbg.ignition = r.s.dbg.ball_valve = true; r.run(45); r.s.dbg.ball_valve = false;
+    CHECK(r.until(State::FAULT, 250)); CHECK(r.c->fault() == Fault::ABORTED_WITH_OIL); r.run(10); CHECK(r.dry()); });
+  test("Debug: emergency stop switches everything off", [] {
+    Rig r; r.run(15); r.s.debug = true; r.run(1); r.s.dbg.ignition = r.s.dbg.ball_valve = true; r.run(5); r.s.estop = true; r.run(1);
+    CHECK(r.c->fault() == Fault::ESTOP); CHECK(!r.o.ignition && !r.o.ball_valve); });
+  test("Debug: stopping the heartbeat drops the valve supply", [] {
+    Rig r; r.run(15); r.s.debug = true; r.run(1); r.s.dbg.ball_valve = true; r.run(80); r.s.dbg.heartbeat_off = true; r.run(10); CHECK(r.o.ball_valve); CHECK(r.s.bv_pos == 0); });
+  test("Debug: time limits and idle timeout", [] {
+    Rig r; r.run(15); r.s.debug = true; r.run(1); r.s.dbg.ignition = r.s.dbg.ball_valve = true; r.run(130); CHECK(!r.o.ignition && !r.o.ball_valve);
+    r.run(600); CHECK(r.c->state() == State::READY); r.run(600); CHECK(r.c->state() == State::READY); });
+  test("Debug: switches already on at entry or power-up have no effect", [] {
+    Rig r; r.s.debug = true; r.s.dbg = DebugRequest{true, true, true, true, true}; r.run(20); CHECK(r.c->state() == State::READY);
+    r.s.debug = false; r.run(1); r.s.debug = true; r.run(5); CHECK(r.c->state() == State::DEBUG); CHECK(!r.o.ignition && !r.o.ball_valve && !r.o.solenoid && !r.o.alarm); });
+  test("Debug: power loss with the oil path open locks the stove", [] {
+    Rig r; r.run(15); r.s.debug = true; r.run(1); r.s.dbg.ball_valve = true; r.run(80); r.s.dbg.solenoid = true; r.run(5); r.s.debug = false; r.power_cut(20);
+    r.run(5); CHECK(r.c->fault() == Fault::REBOOT_WHILE_FIRING); CHECK(r.s.bv_pos == 0); });
   test("Overtemperature", [] { Rig r; r.to_run(); r.s.flue_hot = 500; expect_fault(r, Fault::OVERTEMP, 600); });
   test("Timer wrap after 49.7 days while running", [] { Rig r(0xFFFFFFFFu - 600000); r.to_run(); r.run(3600); CHECK(r.c->state() == State::RUN); r.press_ss(); CHECK(r.until(State::READY, 4 * 3600)); });
 }
@@ -134,7 +186,14 @@ static void fuzz(int runs) {
       r.run(15); r.press_ss();
       for (int i = 0; i < steps && g_ok; i++) {
         if (i == at && fi < nf) *fs[fi] = true;
-        switch (R(9)) {
+        switch (R(11)) {
+          case 8: r.s.debug = !r.s.debug; break;
+          case 9: case 10: {
+            bool *q[] = {&r.s.dbg.ignition, &r.s.dbg.ball_valve, &r.s.dbg.solenoid, &r.s.dbg.buzzer, &r.s.dbg.heartbeat_off};
+            if (R(2)) r.s.debug = true;
+            for (int j = 0; j < 4; j++) { bool *x = q[R(5)]; *x = !*x; r.run((float) R(40)); }
+            break;
+          }
           case 7: r.s.manual = !r.s.manual; break;
           case 0: r.press_ss(); break;
           case 1: case 2: r.press_ack(); if (!r.c->enabled()) r.press_ss(); break;
