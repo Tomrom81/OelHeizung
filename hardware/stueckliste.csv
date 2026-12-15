@@ -1,0 +1,30 @@
+Referenz,Anzahl,Bauteil,Hinweis
+U1,1,ESP32-S3-DevKitC-1 N16R8,mit Terminal-Adapter
+U2,1,"Display 2,8 Zoll ILI9341 + XPT2046",SDO offen lassen
+U3,1,Step-down 12 V auf 5 V,"MP1584 vor dem Anschliessen auf 5,0 V stellen; Platine: Traco TSR 1-2450"
+"U4, U5",2,MAX31855-Breakout,"U4 Brennkorb, U5 Rauchrohr"
+"U6, T1",1,ZMCT103C,Primaerleiter = L der Zuendung
+U7,1,"Relaismodul 4 Kanal, 12-V-Spulen, H/L-Jumper",alle Jumper auf High
+U8,1,Mean Well HDR-60-12,Hutschiene
+KZ,1,"Koppelrelais 12 V DC, Kontakt 230 V","z. B. Finder Serie 38, Hutschiene"
+M1,1,"Motorkugelhahn CR502, 1/4 Zoll",Variante AC/DC 9-24 V
+Y1,1,"Magnetventil 1/4 Zoll, 12 V DC, NC","direkt gesteuert, NBR oder FKM"
+"TC1, TC2",2,Mantelthermoelement Typ K,"TC1 Standardstecker, TC2 Ministecker"
+B1,1,DS18B20,optional
+S0,1,Not-Aus mit 2 Oeffnern,"11-12 Ventilzweig, 21-22 Rueckmeldung"
+"S1, S2",2,"Taster, Schliesser","Start/Stopp, Quittieren"
+BZ1,1,Summer aktiv 5 V,
+Q1,1,BC547,Treiber Summer
+R1-R6,6,Widerstand 10 kOhm,"R1-R4 Pull-down Relaiseingaenge, R5/R6 Pull-up Endlagen"
+R7,1,"Widerstand 4,7 kOhm",1-Wire Pull-up
+R8,1,Widerstand 1 kOhm,Basis Q1
+C1,1,Elko 470 uF / 25 V,Ventilzweig
+"D1, D2",2,1N4007,"Freilauf KZ-Spule, Magnetventil (D2 direkt am Ventil)"
+F1,1,Sicherung 2 A,12-V-Ventilzweig
+F2,1,Sicherung T 1 A,230 V Zuendung
+X1,1,IEC C14 mit Sicherung T 2 A und Schalter,
+X2,1,"Wieland GST18, 3-polig",
+X3,1,"M12 A-kodiert, 5-polig",Kugelhahn
+X4,1,"M8, 3-polig",Magnetventil
+"X5, X6",2,Thermoelement-Buchse Typ K,"X5 Standard, X6 Mini"
+X7,1,"M8, 4-polig",Raumsensor
