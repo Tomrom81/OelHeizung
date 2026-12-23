@@ -2,6 +2,7 @@
 
 | File / folder | Content |
 |---|---|
+| [`bench/`](bench/README.md) | Bench setup T10: module plan and current GPIO assignment |
 | [`pinout.md`](pinout.md) | GPIO assignment of the DevKitC-1 |
 | [`connectors.md`](connectors.md) | Connectors X1–X7 |
 | [`netlist.csv`](netlist.csv) | Nets from schematic Rev. 0.1, English names |

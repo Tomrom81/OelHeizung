@@ -14,6 +14,7 @@ Controller for an oil stove with a vaporizing pot burner: ESP32-S3 with display,
 | [`docs/decisions.md`](docs/decisions.md) | Decisions and their reasons |
 | [`docs/open-items.md`](docs/open-items.md) | Open items and next steps |
 | [`hardware/`](hardware/README.md) | Pinout, connectors, netlist, BOM, schematic, PCB |
+| [`firmware/commissioning/`](firmware/commissioning/README.md) | ESPHome firmware for bench commissioning (no 230 V) |
 | `src/` | Control logic (C++, no hardware access) |
 | `test/` | Stove model and PC tests |
 | [`wokwi/`](wokwi/README.md) | Virtual setup for wokwi.com |

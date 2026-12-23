@@ -1,0 +1,432 @@
+# Oelofen Inbetriebnahme V0.6 (23.12.2026) - ESPHome
+# NUR AM TISCH, OHNE 230 V, X2 abgesteckt. Keine Steuerung, keine Schutzlogik.
+# Konzept: konzept-inbetriebnahme-sw.md, Pins: Testaufbau T10
+#
+# Aufspielen:  esphome run oelofen-inbetriebnahme.yaml
+# Log ansehen: esphome logs oelofen-inbetriebnahme.yaml
+#
+# Braucht touch_kalibrierung.h und max31855_lesen.h im selben Ordner.
+#
+# S1 oder BOOT-Taste kurz: naechster Schritt. S2: alles aus.
+# BOOT-Taste 3 s halten: Touch kalibrieren (startet beim ersten Mal von selbst).
+# Nach der Kalibrierung: Felder K1-K4 antippen schaltet einzeln, "ALLES AUS" schaltet ab.
+# Temperatur (MAX31855: CLK 17, DO 18, CS 8 Brennkorb, CS 7 Rauchrohr) wird nur angezeigt.
+# Schritte: 0 aus, 1 K1, 2 K2, 3 K3, 4 K4, 5 K1+K2, 6 alle
+
+esphome:
+  name: oelofen-inbetriebnahme
+  friendly_name: Oelofen Inbetriebnahme
+  includes:
+    - touch_kalibrierung.h
+    - max31855_lesen.h
+  on_boot:
+    priority: -100
+    then:
+      - logger.log: { level: INFO, format: "START V0.6 (T10): alle Relais aus, Schritt 0" }
+      - if:
+          condition:
+            lambda: "return !id(kal_ok);"
+          then:
+            - script.execute: kal_start
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+  # Linke Buchse "USB". Fuer die rechte Buchse "UART"/"COM": UART0
+  hardware_uart: USB_SERIAL_JTAG
+
+preferences:
+  flash_write_interval: 5s
+
+debug:
+  update_interval: 60s
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      id: neustartgrund
+      internal: true
+
+globals:
+  - id: schritt
+    type: int
+    restore_value: no
+    initial_value: "0"
+  - id: maske            # Bit 0 = K1, Bit 1 = K2, Bit 2 = K3, Bit 3 = K4
+    type: int
+    restore_value: no
+    initial_value: "0"
+  - id: hand             # per Touch geschaltet statt per Testschritt
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: kal_schritt      # -1 = keine Kalibrierung, 0-4 = Ziel, 5 = fehlgeschlagen
+    type: int
+    restore_value: no
+    initial_value: "-1"
+  - id: kal_hinweis
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: kal_ok           # bleibt im Flash gespeichert
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+  - id: kal_fehler
+    type: float
+    restore_value: yes
+    initial_value: "0"
+  - id: reaktion_ms      # Beruehrung bis Schalten, zuletzt gemessen
+    type: int
+    restore_value: no
+    initial_value: "0"
+  - id: kal_k
+    type: float[6]
+    restore_value: yes
+    initial_value: "{0, 0, 0, 0, 0, 0}"
+
+switch:
+  # Elegoo-Modul: Low schaltet ein, deshalb inverted.
+  # Steckbruecke abziehen, JD-VCC an 5 V, VCC an 3,3 V, GND gemeinsam.
+  - platform: gpio
+    id: k1
+    internal: true
+    pin: { number: GPIO41, inverted: true }
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    id: k2
+    internal: true
+    pin: { number: GPIO40, inverted: true }
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    id: k3
+    internal: true
+    pin: { number: GPIO39, inverted: true }
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    id: k4
+    internal: true
+    pin: { number: GPIO48, inverted: true }
+    restore_mode: ALWAYS_OFF
+
+script:
+  # Stellt die Relais passend zum Schritt.
+  - id: anwenden
+    then:
+      - lambda: |-
+          const int m = id(maske);
+          auto setze = [](switch_::Switch *s, bool ein) { if (ein) s->turn_on(); else s->turn_off(); };
+          setze(id(k1), m & 1);
+          setze(id(k2), m & 2);
+          setze(id(k3), m & 4);
+          setze(id(k4), m & 8);
+          ESP_LOGI("test", "Schritt %d: K1=%d K2=%d K3=%d K4=%d", id(schritt),
+                   (m >> 0) & 1, (m >> 1) & 1, (m >> 2) & 1, (m >> 3) & 1);
+  # Abschaltung nach 5 min, jeder Tastendruck startet sie neu.
+  - id: auto_aus
+    mode: restart
+    then:
+      - delay: 5min
+      - logger.log: { level: INFO, format: "5 min ohne Tastendruck: alles aus" }
+      - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false;"
+      - script.execute: anwenden
+  - id: weiter
+    then:
+      - lambda: |-
+          static const uint8_t MASKE[7] = {0b0000, 0b0001, 0b0010, 0b0100, 0b1000, 0b0011, 0b1111};
+          id(schritt) = (id(schritt) + 1) % 7;
+          id(maske) = MASKE[id(schritt)];
+          id(hand) = false;
+      - script.execute: anwenden
+      - script.execute: auto_aus
+  - id: alles_aus
+    then:
+      - script.stop: auto_aus
+      - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false;"
+      - script.execute: anwenden
+
+  - id: kal_start
+    then:
+      - script.execute: alles_aus
+      - lambda: |-
+          id(kal_schritt) = 0;
+          id(kal_hinweis) = false;
+          touchkal::sammler.leeren();
+          ESP_LOGI("touch", "Kalibrierung gestartet");
+  - id: boot_halten
+    mode: restart
+    then:
+      - delay: 3s
+      - script.execute: kal_start
+  # Kurzer Druck: in der Kalibrierung abbrechen, sonst naechster Schritt.
+  - id: taste_kurz
+    then:
+      - if:
+          condition:
+            lambda: "return id(kal_schritt) >= 0;"
+          then:
+            - lambda: "id(kal_schritt) = -1;"
+          else:
+            - script.execute: weiter
+  # Kalibrierung: Auswertung nach dem Loslassen.
+  - id: touch_fertig
+    then:
+      - lambda: |-
+          using namespace touchkal;
+          float rx = 0, ry = 0;
+          const int ks = id(kal_schritt);
+          const bool gut = sammler.auswerten(ks >= 0 && ks < ZIELE ? 8 : 2, rx, ry);
+          ESP_LOGI("touch", "roh x=%.0f y=%.0f, Werte=%d, %s", rx, ry, sammler.n, gut ? "ok" : "verworfen");
+          sammler.leeren();
+          if (ks == ZIELE) {                       // Fehlerbild: antippen = nochmal
+            id(kal_schritt) = 0;
+            id(kal_hinweis) = false;
+            return;
+          }
+          if (ks >= 0) {
+            id(kal_hinweis) = !gut;
+            if (!gut) return;
+            roh_x[ks] = rx;
+            roh_y[ks] = ry;
+            if (ks + 1 < ZIELE) { id(kal_schritt) = ks + 1; return; }
+            float k[6] = {};
+            const float f = berechnen(roh_x, roh_y, k);
+            for (int i = 0; i < ZIELE; i++) ESP_LOGI("touch", "Ziel %d: roh %.0f / %.0f", i + 1, roh_x[i], roh_y[i]);
+            ESP_LOGI("touch", "Kalibrierung: Fehler %.1f px", f);
+            id(kal_fehler) = f;
+            id(kal_ok) = f >= 0 && f <= MAX_FEHLER_PX;
+            if (id(kal_ok)) for (int i = 0; i < 6; i++) id(kal_k)[i] = k[i];
+            id(kal_schritt) = id(kal_ok) ? -1 : ZIELE;
+            return;
+          }
+  # Schaltfelder: wirkt schon beim Druecken.
+  - id: touch_druck
+    parameters:
+      rx: float
+      ry: float
+    then:
+      - lambda: |-
+          if (!id(kal_ok)) return;
+          float px, py;
+          touchkal::umrechnen(id(kal_k), rx, ry, px, py);
+          ESP_LOGI("touch", "Bildpunkt x=%.0f y=%.0f nach %d ms", px, py, id(reaktion_ms));
+          if (px >= 205 && py >= 166 && py <= 212) { id(alles_aus).execute(); return; }
+          if (py < 60 || py > 126) return;
+          for (int i = 0; i < 4; i++) {
+            const int x = 8 + i * 77;
+            if (px >= x && px < x + 72) {
+              id(maske) ^= 1 << i;
+              id(hand) = true;
+              id(schritt) = 0;
+              id(anwenden).execute();
+              id(auto_aus).execute();
+            }
+          }
+
+interval:
+  # Temperaturen lesen (dauert unter 1 ms), Log bei Statuswechsel und alle 10 s.
+  - interval: 500ms
+    then:
+      - lambda: |-
+          static int alt[2] = {-1, -1};
+          static int zaehler = 0;
+          const bool melden = zaehler++ % 20 == 0;
+          for (int i = 0; i < 2; i++) {
+            const uint32_t roh = tc::lesen(i);
+            tc::werte[i] = tc::auswerten(roh);
+            if (!melden && alt[i] == tc::werte[i].status) continue;
+            alt[i] = tc::werte[i].status;
+            char text[64];
+            tc::text(tc::werte[i], text, sizeof(text));
+            ESP_LOGI("temp", "TC%d %s: %s, roh %08X", i + 1, i ? "Rauchrohr" : "Brennkorb", text, (unsigned) roh);
+          }
+  # Touch abfragen und Bild nur bei Aenderung (sonst 1x pro s) zeichnen. Zeichnen blockiert die Abfrage.
+  - interval: 20ms
+    then:
+      - lambda: |-
+          static uint32_t frei_seit = 0, frei_zuletzt = 0, gezeichnet = 0;
+          static bool gemeldet = false, frei = true;
+          static int bild_alt = -1;
+          auto &sam = touchkal::sammler;
+          const uint32_t jetzt = millis();
+          const bool kal = id(kal_schritt) >= 0;
+          auto t = id(touch_panel).get_touch();
+          if (t.has_value()) {
+            frei = false;
+            sam.dazu(t->x_raw, t->y_raw);
+            float rx, ry;
+            if (!kal && !gemeldet && sam.stabil(rx, ry)) {
+              gemeldet = true;
+              id(reaktion_ms) = jetzt - frei_zuletzt;
+              id(touch_druck).execute(rx, ry);
+            }
+          } else {
+            if (!frei) { frei = true; frei_seit = jetzt; }
+            frei_zuletzt = jetzt;
+            if (kal && sam.aktiv) id(touch_fertig).execute();
+            else if (sam.aktiv && !gemeldet) sam.leeren();
+            // Erst nach 120 ms ohne Druck wieder bereit, sonst schaltet ein Wackler doppelt.
+            else if (gemeldet && jetzt - frei_seit >= 120) { gemeldet = false; sam.leeren(); }
+          }
+          const int bild = (id(kal_schritt) + 1) | id(schritt) << 3 | id(maske) << 6 | id(hand) << 10 |
+                           id(kal_hinweis) << 11 | id(s1).state << 12 | id(s2).state << 13 |
+                           id(boot_taste).state << 14 | gemeldet << 15 |
+                           (id(kal_schritt) >= 0 ? (int) sam.aktiv << 16 | (int) (sam.n >= 14) << 17 : 0);
+          if (bild != bild_alt || (!sam.aktiv && jetzt - gezeichnet >= 1000)) {
+            bild_alt = bild;
+            gezeichnet = jetzt;
+            id(lcd).update();
+          }
+
+binary_sensor:
+  - platform: gpio
+    id: s1
+    internal: true
+    pin: { number: GPIO6, mode: { input: true, pullup: true }, inverted: true }
+    filters: [ delayed_on_off: 30ms ]
+    on_press:
+      - script.execute: weiter
+  - platform: gpio
+    id: s2
+    internal: true
+    pin: { number: GPIO16, mode: { input: true, pullup: true }, inverted: true }
+    filters: [ delayed_on_off: 30ms ]
+    on_press:
+      - script.execute: alles_aus
+  # BOOT-Taste auf dem DevKitC, wirkt wie S1. Beim Einschalten nicht druecken.
+  - platform: gpio
+    id: boot_taste
+    internal: true
+    pin:
+      number: GPIO0
+      mode: { input: true, pullup: true }
+      inverted: true
+      ignore_strapping_warning: true
+    filters: [ delayed_on_off: 30ms ]
+    on_press:
+      - script.execute: boot_halten
+    on_release:
+      - script.stop: boot_halten
+    on_click:
+      min_length: 30ms
+      max_length: 1500ms
+      then:
+        - script.execute: taste_kurz
+
+spi:
+  - id: spi_lcd          # Display und Touch. Display-SDO nicht anschliessen.
+    clk_pin: GPIO12
+    mosi_pin: GPIO11
+    miso_pin: GPIO13
+
+font:
+  - file: "gfonts://Roboto"
+    id: f_gross
+    size: 24
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto"
+    id: f_klein
+    size: 16
+    glyphsets: [GF_Latin_Core]
+
+display:
+  - platform: mipi_spi   # RESET an RST des ESP32, VCC und LED an 3,3 V
+    model: ILI9341
+    id: lcd
+    spi_id: spi_lcd
+    cs_pin: GPIO10
+    dc_pin: GPIO9
+    rotation: 270        # Display oben, USB unten. Bild auf dem Kopf: 90
+    # invert_colors: true  # falls Schwarz und Weiss vertauscht sind
+    # color_order: RGB     # falls Orange blau erscheint
+    buffer_size: 25%
+    data_rate: 20MHz     # bei Bildfehlern: 10MHz
+    update_interval: never  # gezeichnet wird im interval oben
+    lambda: |-
+      const auto weiss = Color(255, 255, 255), grau = Color(110, 110, 110);
+      const auto orange = Color(255, 150, 0), schwarz = Color(0, 0, 0), rot = Color(200, 0, 0);
+      static const char *const NAME[7] = {"Alles aus", "K1 Zündung", "K2 Ölventil", "K3 Groß/Klein",
+                                          "K4 Reserve", "K1 + K2", "Alle Relais"};
+
+      const auto blau = Color(0, 200, 255);
+      const auto &sam = touchkal::sammler;
+
+      if (id(kal_schritt) >= 0) {
+        const int ks = id(kal_schritt);
+        if (ks < touchkal::ZIELE) {
+          const int zx = touchkal::ZIEL_X[ks], zy = touchkal::ZIEL_Y[ks];
+          it.printf(160, 70, id(f_gross), weiss, TextAlign::CENTER, "Touch: Kreuz %d von 5", ks + 1);
+          it.print(160, 165, id(f_klein), weiss, TextAlign::CENTER,
+                   sam.n >= 14 ? "Loslassen" : "Mitte 1 s drücken, dann loslassen");
+          if (id(kal_hinweis))
+            it.print(160, 188, id(f_klein), orange, TextAlign::CENTER, "Zu kurz oder unruhig, nochmal");
+          const auto farbe = sam.aktiv ? orange : blau;
+          it.line(zx - 14, zy, zx + 14, zy, farbe);
+          it.line(zx, zy - 14, zx, zy + 14, farbe);
+          it.circle(zx, zy, 8, farbe);
+          if (sam.n > 0)
+            it.printf(160, 212, id(f_klein), weiss, TextAlign::CENTER, "%.0f / %.0f", sam.x[sam.n - 1], sam.y[sam.n - 1]);
+        } else {
+          it.print(8, 8, id(f_gross), orange, "Kalibrierung ungenau");
+          for (int i = 0; i < touchkal::ZIELE; i++)
+            it.printf(8, 44 + i * 24, id(f_klein), weiss, "Kreuz %d: %.0f / %.0f", i + 1, touchkal::roh_x[i], touchkal::roh_y[i]);
+          it.printf(8, 168, id(f_klein), weiss, "Fehler: %.0f px (erlaubt 20)", id(kal_fehler));
+          it.print(8, 200, id(f_klein), weiss, "Antippen: nochmal   BOOT: abbrechen");
+        }
+        return;
+      }
+
+      it.filled_rectangle(0, 0, 320, 28, rot);
+      it.print(160, 14, id(f_gross), weiss, TextAlign::CENTER, "RELAISTEST - OHNE 230 V");
+      if (id(hand)) it.print(8, 31, id(f_gross), weiss, "Schalten per Touch");
+      else it.printf(8, 31, id(f_gross), weiss, "Schritt %d: %s", id(schritt), NAME[id(schritt)]);
+
+      const bool ein[4] = {id(k1).state, id(k2).state, id(k3).state, id(k4).state};
+      for (int i = 0; i < 4; i++) {
+        const int x = 8 + i * 77;
+        it.filled_rectangle(x, 64, 72, 58, ein[i] ? orange : grau);
+        const auto farbe = ein[i] ? schwarz : weiss;
+        it.printf(x + 36, 82, id(f_gross), farbe, TextAlign::CENTER, "K%d", i + 1);
+        it.print(x + 36, 108, id(f_klein), farbe, TextAlign::CENTER, ein[i] ? "EIN" : "aus");
+      }
+
+      for (int i = 0; i < 2; i++) {
+        char text[64];
+        tc::text(tc::werte[i], text, sizeof(text));
+        const auto farbe = tc::werte[i].status == tc::OK ? weiss : tc::werte[i].status == tc::FEHLT ? grau : orange;
+        it.print(8, 127 + i * 20, id(f_klein), farbe, i ? "Rauchrohr:" : "Brennkorb:");
+        it.print(96, 127 + i * 20, id(f_klein), farbe, text);
+      }
+
+      it.printf(8, 172, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
+                id(s1).state ? "EIN" : "-", id(s2).state ? "EIN" : "-", id(boot_taste).state ? "EIN" : "-");
+      const unsigned t = millis() / 1000;
+      it.printf(8, 194, id(f_klein), weiss, "V0.6  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
+      it.printf(8, 216, id(f_klein), weiss, "Start: %.18s", id(neustartgrund).state.c_str());
+
+      it.filled_rectangle(212, 168, 100, 42, rot);
+      it.print(262, 189, id(f_klein), weiss, TextAlign::CENTER, "ALLES AUS");
+      if (id(kal_ok)) it.printf(312, 216, id(f_klein), weiss, TextAlign::TOP_RIGHT, "%.0f px / %d ms", id(kal_fehler), id(reaktion_ms));
+      else it.print(312, 216, id(f_klein), orange, TextAlign::TOP_RIGHT, "Touch: nein");
+
+      if (id(kal_ok) && sam.n > 2) {
+        float px, py;
+        touchkal::umrechnen(id(kal_k), sam.x[sam.n - 1], sam.y[sam.n - 1], px, py);
+        it.filled_circle(px, py, 5, blau);
+      }
+
+# Nur Rohwerte, umgerechnet wird in touch_kalibrierung.h. Abfrage laufend, T_IRQ wird nicht benutzt.
+touchscreen:
+  - platform: xpt2046
+    id: touch_panel
+    display: lcd
+    spi_id: spi_lcd
+    cs_pin: GPIO14
+    update_interval: 20ms
+    calibration: { x_min: 0, x_max: 4095, y_min: 0, y_max: 4095 }

@@ -1,0 +1,166 @@
+# Modulplan T10-Tisch i (23.12.2026): ESP32, Display, Relais und zwei MAX31855. Alles aus dem ESP32 versorgt, auch 5 V.
+# Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
+# Netznamen wie hardware/netlist.csv im Repo Tomrom81/OelHeizung. Pins wie T10 und Inbetriebnahme-Software V0.6.
+# Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
+# Gestrichelt = noch nicht gesteckt (Farben dort nur Vorschlag), sonst Aderfarben wie gesteckt.
+# Erzeugt oelofen-modulplan-t10-tisch.svg.
+CO = dict(rot="#d32f2f", schwarz="#111827", violett="#8e4a9e", braun="#6d4527", blau="#2338a8", gelb="#e3b505",
+          orange="#f28c1e", weiss="#ffffff", tuerkis="#0f8a8c", usb="#9ca3af", grau="#737985",
+          gruen="#15803d", pink="#db2777", hellblau="#0284c7", lila="#6d28d9")
+K, B, RED, GR = "#1a1a1a", "#eef4ff", "#b91c1c", "#4b5563"
+o = []
+
+
+def T(x, y, s, z=22, a="start", c=K, b=0):
+    o.append(f'<text x="{x}" y="{y}" font-size="{z}" text-anchor="{a}" fill="{c}"' + (' font-weight="bold"' if b else "") + f'>{s}</text>')
+
+
+def R(x, y, w, h, f="#fff", s=3, c=K, d=0):
+    o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{f}" stroke="{c}" stroke-width="{s}"' + (' stroke-dasharray="9 6"' if d else "") + "/>")
+
+
+def W(k, x1, x2, y, d=0):
+    ds = ' stroke-dasharray="16 7"' if d else ""
+    if k == "weiss":
+        o.append(f'<path d="M{x1} {y}H{x2}" stroke="{GR}" stroke-width="11"{ds}/><path d="M{x1} {y}H{x2}" stroke="#fff" stroke-width="6"/>')
+    else:
+        o.append(f'<path d="M{x1} {y}H{x2}" stroke="{CO[k]}" stroke-width="8"{ds}/>')
+
+
+def N(x, y, name, ziel, k, r, d=0):  # Netzname als Fahne, r=1 nach rechts, r=-1 nach links
+    w = len(name) * 15 + 26
+    W(k, x, x + r * 42, y, d)
+    a = x + 42 if r > 0 else x - 42 - w
+    hell = k in ("weiss", "gelb", "orange")
+    R(a, y - 19, w, 38, CO[k], 3, K if hell else ("#fff" if d else CO[k]), d)
+    T(a + w / 2, y + 8, name, 22, "middle", K if hell else "#fff", 1)
+    T(a + w + 12 if r > 0 else a - 12, y + 7, ziel, 20, "start" if r > 0 else "end", GR)
+
+
+def G(k, x1, x2, y, name, d=0):  # direkte Leitung mit Namen
+    W(k, x1, x2, y, d)
+    T((x1 + x2) / 2, y - 11, name, 20, "middle", K, 1)
+
+
+def P(x, y, s, off=0, links=0):
+    o.append(f'<circle cx="{x}" cy="{y}" r="10" fill="{"#d4d4d4" if off else "#fff"}" stroke="{"#9a9a9a" if off else K}" stroke-width="3"/>')
+    T(x + (-22 if links else 22), y + 8, s, 23, "end" if links else "start", "#777" if off else K, not off)
+
+
+R(20, 20, 2680, 2480, "#fff", 4)
+T(60, 85, "Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur", 40, b=1)
+T(60, 128, "Versorgung nur über USB am ESP32. Keine 230 V, Relaiskontakte bleiben frei.", 25, c=RED, b=1)
+
+# U2 Display, Stiftleiste links
+X, Y = 1400, 280
+R(X, 230, 700, 750, B)
+T(X + 350, 212, "U2 Display 2,8&quot;, ILI9341 + Touch, von vorne", 24, "middle", b=1)
+R(X + 250, 270, 390, 670, "#1f2937")
+T(X + 445, 610, "Bildschirm", 28, "middle", "#fff")
+for i, (s, net, z, c) in enumerate((("VCC", "3V3", "U1 3V3", "rot"), ("GND", "GND", "U1 G", "schwarz"), ("CS", "LCD_CS", "U1 10", "violett"),
+                                    ("RESET", "EN", "U1 RST", "orange"), ("D/C", "LCD_DC", "U1 9", "braun"),
+                                    ("SDI (MOSI)", "SPI1_MOSI", "Brücke zu T_DIN", "blau"), ("SCK", "SPI1_SCK", "Brücke zu T_CLK", "gelb"),
+                                    ("LED", "3V3", "U1 3V3", "rot"), ("SDO (frei)", "", "", ""), ("T_CLK", "SPI1_SCK", "U1 12", "gelb"),
+                                    ("T_CS", "TP_CS", "U1 14", "grau"), ("T_DIN", "SPI1_MOSI", "U1 11", "blau"),
+                                    ("T_OUT", "SPI1_MISO", "U1 13", "weiss"), ("T_IRQ", "TP_IRQ", "U1 15", "tuerkis"))):
+    if net:
+        N(X, Y + 50 * i, net, z, c, -1)
+    P(X, Y + 50 * i, s, not net)
+
+# U1 ESP32
+E = 1165
+R(X, 1120, 400, 1145, "#20262e")
+for y, s, z, b in ((1590, "U1", 38, 1), (1632, "ESP32-S3", 28, 1), (1666, "DevKitC-1", 24, 0), (1696, "N16R8", 24, 0)):
+    T(X + 200, y, s, z, "middle", "#fff", b)
+T(X + 200, 1152, "Antenne", 20, "middle", "#cbd5e1")
+le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5", "rot"), 2: ("EN", "U2 RESET", "orange"), 6: ("TC2_CS", "U5 CS", "lila", 1),
+      7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI2_SCK", "U4, U5 CLK", "gruen", 1), 10: ("SPI2_MISO", "U4, U5 DO", "hellblau", 1),
+      11: ("TC1_CS", "U4 CS", "pink", 1), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("LCD_CS", "U2 CS", "violett"),
+      16: ("SPI1_MOSI", "U2 T_DIN", "blau"), 17: ("SPI1_SCK", "U2 T_CLK", "gelb"), 18: ("SPI1_MISO", "U2 T_OUT", "weiss"),
+      19: ("TP_CS", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4, U5 GND", "schwarz")}
+ri = {0: ("GND", "U7 GND", "schwarz"), 15: ("REL_SPARE", "U7 IN4", "blau")}
+direkt = {6: ("REL_IGN", "weiss"), 7: ("REL_SV", "grau"), 8: ("REL_M1", "violett")}
+for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
+                           ("G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G", X + 400, 1, ri)):
+    for i, s in enumerate(namen.split()):
+        y = E + 50 * i
+        c = None
+        if i in netze:
+            N(x, y, netze[i][0], netze[i][1], netze[i][2], r, len(netze[i]) > 3)
+            c = netze[i][2]
+        elif r > 0 and i in direkt:
+            G(direkt[i][1], x, 2200, y, direkt[i][0])
+            c = direkt[i][1]
+        o.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{CO[c] if c else "#4b5563"}" stroke="{K if c == "weiss" else "#fff"}" stroke-width="3"/>')
+        T(x - 24 * r, y + 8, s, 23, "end" if r > 0 else "start", "#fff" if c else "#8f99a6", bool(c))
+R(X + 80, 2235, 80, 45, "#d1d5db")
+R(X + 240, 2235, 80, 45, "#d1d5db")
+o.append(f'<path d="M{X + 120} 2280V2360" stroke="{CO["usb"]}" stroke-width="8"/>')
+T(X + 140, 2330, "USB", 20, b=1)
+R(X - 20, 2360, 440, 100, "#ecfdf5")
+T(X + 200, 2402, "X12 USB-C, einzige Versorgung", 24, "middle", b=1)
+T(X + 200, 2436, "linke Buchse „USB“, auch für das Log", 21, "middle")
+
+# U4, U5 MAX31855: um 180 Grad gedreht, Stifte rechts, Klemme links
+for u, tc, ort, y0, cs, gp, c in (("U4", "TC1", "Brennkorb", 1130, "TC1_CS", 8, "pink"), ("U5", "TC2", "Rauchrohr", 1620, "TC2_CS", 7, "lila")):
+    R(330, y0, 280, 320, B)
+    T(330, y0 - 16, f"{u} MAX31855, {ort}", 24, b=1)
+    for i, (s, net, z, k) in enumerate((("CLK", "SPI2_SCK", "U1 17", "gruen"), ("CS", cs, f"U1 {gp}", c), ("DO", "SPI2_MISO", "U1 18", "hellblau"),
+                                        ("GND", "GND", "U1 G", "schwarz"), ("3V0 (frei)", "", "", ""), ("Vin", "3V3", "U1 3V3", "rot"))):
+        y = y0 + 35 + 50 * i
+        if net:
+            N(610, y, net, z, k, 1, 1)
+        P(610, y, s, not net, 1)
+    G("gelb", 190, 310, y0 + 100, f"{tc}_P", 1)
+    G("rot", 190, 310, y0 + 220, f"{tc}_N", 1)
+    R(310, y0 + 65, 85, 190, "#3f8a56")
+    T(352, y0 + 112, "+", 34, "middle", "#fff", 1)
+    T(352, y0 + 232, "−", 34, "middle", "#fff", 1)
+    R(50, y0 + 65, 140, 190, "#fffbeb", 3, "#b45309")
+    T(120, y0 + 140, tc, 28, "middle", b=1)
+    T(120, y0 + 172, "Typ K", 21, "middle")
+    if tc == "TC2":
+        T(120, y0 + 204, "fehlt noch", 21, "middle", RED, 1)
+
+# U7 Relais, IN1 bis IN3 auf Hoehe der ESP32-Pins 41, 40, 39
+R(2200, 1355, 470, 620, B)
+T(2435, 1337, "U7 Elegoo 4-Kanal-Relais", 24, "middle", b=1)
+for y, s, n in ((1415, "GND", ("GND", "U1 G", "schwarz")), (1465, "IN1", 0), (1515, "IN2", 0), (1565, "IN3", 0), (1665, "IN4", ("REL_SPARE", "U1 48", "blau")),
+                (1740, "VCC", ("3V3", "U1 3V3", "rot")), (1850, "JD-VCC", ("5V", "U1 5Vin", "orange"))):
+    if n:
+        N(2200, y, *n, -1)
+    P(2200, y, s)
+T(2220, 1905, "Steckbrücke JD-VCC/VCC", 20, c=RED, b=1)
+T(2220, 1933, "bleibt abgezogen!", 20, c=RED, b=1)
+for i, s in enumerate(("Zündung", "Ölventil", "Groß/Klein", "Reserve")):
+    y = 1385 + 115 * i
+    R(2455, y, 190, 95, "#2563eb")
+    T(2550, y + 42, f"K{i + 1}", 28, "middle", "#fff", 1)
+    T(2550, y + 74, s, 21, "middle", "#fff")
+T(2200, 2012, "COM, NO, NC: nichts anschließen,", 21)
+T(2200, 2042, "nur mit dem Multimeter prüfen", 21)
+
+# Hinweise
+R(50, 190, 790, 370, "#ecfdf5", 3, "#0f766e")
+T(75, 237, "So liest du den Plan", 28, c="#0f766e", b=1)
+for i, s in enumerate(("Gleicher Netzname = miteinander verbunden.", "Grau daneben steht, wohin die Ader geht.",
+                       "Durchgezogen = gesteckt, in deinen Aderfarben.", "Gestrichelt = noch nicht gesteckt, Farben frei wählbar.",
+                       "SPI1_SCK und SPI1_MOSI: am Display gebrückt,", "zum ESP32 geht je nur eine Ader.")):
+    T(75, 287 + 45 * i, s, 23, b=i == 0)
+R(50, 600, 790, 410, "#fff7ed", 3, "#c2410c")
+T(75, 647, "Neu: U4 und U5 anschließen", 28, c="#9a3412", b=1)
+for i, s in enumerate(("USB vorher abziehen.", "Vin an 3V3, nicht an 5V. 3V0 bleibt frei.",
+                       "3V3 und GND über die Schienen + und − verteilen.", "U4 und U5 sind um 180° gedreht gezeichnet.",
+                       "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
+                       "TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.")):
+    T(75, 697 + 45 * i, s, 23, b=i < 2)
+R(1990, 2210, 680, 250)
+T(2015, 2255, "Rev. T10-Tisch i", 30, b=1)
+T(2015, 2293, "Neu: Netznamen, zweites Temperaturmodul U5", 22, b=1)
+T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.6", 22)
+T(2015, 2361, "BOOT = nächster Schritt, RST = alles aus", 22)
+T(2015, 2425, "Gezeichnet: Claude (KI), 23.12.2026 · Geprüft: –", 20, c="#555")
+
+open("oelofen-modulplan-t10-tisch.svg", "w").write(
+    '<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule links, Relaismodul rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2720 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round">'
+    + "\n".join(o) + "</svg>")

@@ -1,5 +1,7 @@
 # Pinout ESP32-S3-DevKitC-1 N16R8
 
+> Rev. 0.1. The bench setup T10 uses different relay pins, see [`bench/`](bench/README.md).
+
 | GPIO | Net | Function |
 |---|---|---|
 | 1 | CT_ADC | Ignition current transformer (ADC1) |
