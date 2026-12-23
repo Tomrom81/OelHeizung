@@ -1,12 +1,12 @@
-# Modulplan T10-Tisch i (23.12.2026): ESP32, Display, Relais und zwei MAX31855. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch j (23.12.2026): ESP32, Display, Relais, zwei MAX31855 und Stromwandler U6. Alles aus dem ESP32 versorgt, auch 5 V.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
-# Netznamen wie hardware/netlist.csv im Repo Tomrom81/OelHeizung. Pins wie T10 und Inbetriebnahme-Software V0.6.
+# Netznamen wie hardware/netlist.csv im Repo Tomrom81/OelHeizung. Pins wie T10 und Inbetriebnahme-Software V0.7.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
 # Gestrichelt = noch nicht gesteckt (Farben dort nur Vorschlag), sonst Aderfarben wie gesteckt.
 # Erzeugt oelofen-modulplan-t10-tisch.svg.
 CO = dict(rot="#d32f2f", schwarz="#111827", violett="#8e4a9e", braun="#6d4527", blau="#2338a8", gelb="#e3b505",
           orange="#f28c1e", weiss="#ffffff", tuerkis="#0f8a8c", usb="#9ca3af", grau="#737985",
-          gruen="#15803d", pink="#db2777", hellblau="#0284c7", lila="#6d28d9")
+          gruen="#15803d", pink="#db2777", hellblau="#0284c7", lila="#6d28d9", oliv="#4d7c0f", wein="#9f1239")
 K, B, RED, GR = "#1a1a1a", "#eef4ff", "#b91c1c", "#4b5563"
 o = []
 
@@ -48,7 +48,7 @@ def P(x, y, s, off=0, links=0):
 
 
 R(20, 20, 2680, 2480, "#fff", 4)
-T(60, 85, "Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur", 40, b=1)
+T(60, 85, "Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur, Strom", 40, b=1)
 T(60, 128, "Versorgung nur über USB am ESP32. Keine 230 V, Relaiskontakte bleiben frei.", 25, c=RED, b=1)
 
 # U2 Display, Stiftleiste links
@@ -73,12 +73,12 @@ R(X, 1120, 400, 1145, "#20262e")
 for y, s, z, b in ((1590, "U1", 38, 1), (1632, "ESP32-S3", 28, 1), (1666, "DevKitC-1", 24, 0), (1696, "N16R8", 24, 0)):
     T(X + 200, y, s, z, "middle", "#fff", b)
 T(X + 200, 1152, "Antenne", 20, "middle", "#cbd5e1")
-le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5", "rot"), 2: ("EN", "U2 RESET", "orange"), 6: ("TC2_CS", "U5 CS", "lila", 1),
+le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("TEST_50HZ", "R20", "wein", 1), 6: ("TC2_CS", "U5 CS", "lila", 1),
       7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI2_SCK", "U4, U5 CLK", "gruen", 1), 10: ("SPI2_MISO", "U4, U5 DO", "hellblau", 1),
       11: ("TC1_CS", "U4 CS", "pink", 1), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("LCD_CS", "U2 CS", "violett"),
       16: ("SPI1_MOSI", "U2 T_DIN", "blau"), 17: ("SPI1_SCK", "U2 T_CLK", "gelb"), 18: ("SPI1_MISO", "U2 T_OUT", "weiss"),
-      19: ("TP_CS", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4, U5 GND", "schwarz")}
-ri = {0: ("GND", "U7 GND", "schwarz"), 15: ("REL_SPARE", "U7 IN4", "blau")}
+      19: ("TP_CS", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4, U5, U6 GND", "schwarz")}
+ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CT_ADC", "U6 OUT", "oliv", 1), 15: ("REL_SPARE", "U7 IN4", "blau")}
 direkt = {6: ("REL_IGN", "weiss"), 7: ("REL_SV", "grau"), 8: ("REL_M1", "violett")}
 for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
                            ("G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G", X + 400, 1, ri)):
@@ -140,6 +140,26 @@ for i, s in enumerate(("Zündung", "Ölventil", "Groß/Klein", "Reserve")):
 T(2200, 2012, "COM, NO, NC: nichts anschließen,", 21)
 T(2200, 2042, "nur mit dem Multimeter prüfen", 21)
 
+# U6 Stromwandler und Pruefschleife
+R(2400, 230, 270, 270, B)
+T(2535, 212, "U6 Stromwandler ZHT103", 20, "middle", b=1)
+for i, (s, net, z, k) in enumerate((("VCC", "3V3", "U1 3V3", "rot"), ("OUT", "CT_ADC", "U1 1", "oliv"), ("GND", "GND", "U1 G", "schwarz"), ("GND (frei)", "", "", ""))):
+    if net:
+        N(2400, 280 + 50 * i, net, z, k, -1, 1)
+    P(2400, 280 + 50 * i, s, not net)
+o.append(f'<circle cx="2610" cy="330" r="46" fill="#1f2937"/><circle cx="2610" cy="330" r="17" fill="#fff"/>')
+R(2560, 410, 90, 42, "#2563eb")
+T(2605, 439, "Poti", 21, "middle", "#fff", 1)
+T(2420, 485, "Loch = Messleitung", 20)
+R(2400, 640, 270, 250, "#fffbeb", 3, "#b45309")
+T(2535, 622, "Prüfschleife, nur am Tisch", 20, "middle", b=1)
+for y, s, n in ((690, "R20, 220 Ω", ("TEST_50HZ", "U1 4", "wein")), (840, "W1 Ende", ("GND", "U1 G", "schwarz"))):
+    N(2400, y, *n, -1, 1)
+    P(2400, y, s)
+T(2422, 742, "↓ TEST_R", 21, c=CO["wein"], b=1)
+T(2422, 780, "W1: 10 Windungen", 21, b=1)
+T(2422, 806, "durch das Loch von U6", 20)
+
 # Hinweise
 R(50, 190, 790, 370, "#ecfdf5", 3, "#0f766e")
 T(75, 237, "So liest du den Plan", 28, c="#0f766e", b=1)
@@ -148,19 +168,19 @@ for i, s in enumerate(("Gleicher Netzname = miteinander verbunden.", "Grau daneb
                        "SPI1_SCK und SPI1_MOSI: am Display gebrückt,", "zum ESP32 geht je nur eine Ader.")):
     T(75, 287 + 45 * i, s, 23, b=i == 0)
 R(50, 600, 790, 410, "#fff7ed", 3, "#c2410c")
-T(75, 647, "Neu: U4 und U5 anschließen", 28, c="#9a3412", b=1)
-for i, s in enumerate(("USB vorher abziehen.", "Vin an 3V3, nicht an 5V. 3V0 bleibt frei.",
+T(75, 647, "Neu: U4, U5 und U6 anschließen", 28, c="#9a3412", b=1)
+for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.",
                        "3V3 und GND über die Schienen + und − verteilen.", "U4 und U5 sind um 180° gedreht gezeichnet.",
                        "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
                        "TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch i", 30, b=1)
-T(2015, 2293, "Neu: Netznamen, zweites Temperaturmodul U5", 22, b=1)
-T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.6", 22)
+T(2015, 2255, "Rev. T10-Tisch j", 30, b=1)
+T(2015, 2293, "Neu: Stromwandler U6 mit Prüfschleife", 22, b=1)
+T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.7", 22)
 T(2015, 2361, "BOOT = nächster Schritt, RST = alles aus", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 23.12.2026 · Geprüft: –", 20, c="#555")
 
 open("oelofen-modulplan-t10-tisch.svg", "w").write(
-    '<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule links, Relaismodul rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2720 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round">'
+    '<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule links, Relaismodul und Stromwandler rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2720 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round">'
     + "\n".join(o) + "</svg>")

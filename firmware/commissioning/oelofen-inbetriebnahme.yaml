@@ -1,16 +1,18 @@
-# Oelofen Inbetriebnahme V0.6 (23.12.2026) - ESPHome
+# Oelofen Inbetriebnahme V0.7 (23.12.2026) - ESPHome
 # NUR AM TISCH, OHNE 230 V, X2 abgesteckt. Keine Steuerung, keine Schutzlogik.
 # Konzept: konzept-inbetriebnahme-sw.md, Pins: Testaufbau T10
 #
 # Aufspielen:  esphome run oelofen-inbetriebnahme.yaml
 # Log ansehen: esphome logs oelofen-inbetriebnahme.yaml
 #
-# Braucht touch_kalibrierung.h und max31855_lesen.h im selben Ordner.
+# Braucht touch_kalibrierung.h, max31855_lesen.h und strom_messen.h im selben Ordner.
 #
 # S1 oder BOOT-Taste kurz: naechster Schritt. S2: alles aus.
 # BOOT-Taste 3 s halten: Touch kalibrieren (startet beim ersten Mal von selbst).
 # Nach der Kalibrierung: Felder K1-K4 antippen schaltet einzeln, "ALLES AUS" schaltet ab.
 # Temperatur (MAX31855: CLK 17, DO 18, CS 8 Brennkorb, CS 7 Rauchrohr) wird nur angezeigt.
+# Stromwandler (OUT an GPIO 1, VCC an 3,3 V) wird nur angezeigt. Zeile "Strom" antippen:
+# Testsignal 50 Hz an GPIO 4 ein/aus, fuer die Pruefschleife 220 Ohm + 10 Windungen.
 # Schritte: 0 aus, 1 K1, 2 K2, 3 K3, 4 K4, 5 K1+K2, 6 alle
 
 esphome:
@@ -19,10 +21,12 @@ esphome:
   includes:
     - touch_kalibrierung.h
     - max31855_lesen.h
+    - strom_messen.h
   on_boot:
     priority: -100
     then:
-      - logger.log: { level: INFO, format: "START V0.6 (T10): alle Relais aus, Schritt 0" }
+      - logger.log: { level: INFO, format: "START V0.7 (T10): alle Relais aus, Schritt 0" }
+      - lambda: "strom::starten();"
       - if:
           condition:
             lambda: "return !id(kal_ok);"
@@ -35,6 +39,8 @@ esp32:
   flash_size: 16MB
   framework:
     type: esp-idf
+    advanced:
+      include_builtin_idf_components: [esp_adc]
 
 logger:
   level: INFO
@@ -66,6 +72,10 @@ globals:
     type: bool
     restore_value: no
     initial_value: "false"
+  - id: testsignal       # 50 Hz an GPIO 4
+    type: bool
+    restore_value: no
+    initial_value: "false"
   - id: kal_schritt      # -1 = keine Kalibrierung, 0-4 = Ziel, 5 = fehlgeschlagen
     type: int
     restore_value: no
@@ -90,6 +100,12 @@ globals:
     type: float[6]
     restore_value: yes
     initial_value: "{0, 0, 0, 0, 0, 0}"
+
+output:
+  - platform: ledc
+    id: test50hz
+    pin: GPIO4
+    frequency: 50Hz
 
 switch:
   # Elegoo-Modul: Low schaltet ein, deshalb inverted.
@@ -134,7 +150,7 @@ script:
     then:
       - delay: 5min
       - logger.log: { level: INFO, format: "5 min ohne Tastendruck: alles aus" }
-      - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false;"
+      - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false; id(testsignal) = false; id(test50hz).set_level(0);"
       - script.execute: anwenden
   - id: weiter
     then:
@@ -148,7 +164,7 @@ script:
   - id: alles_aus
     then:
       - script.stop: auto_aus
-      - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false;"
+      - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false; id(testsignal) = false; id(test50hz).set_level(0);"
       - script.execute: anwenden
 
   - id: kal_start
@@ -216,8 +232,15 @@ script:
           float px, py;
           touchkal::umrechnen(id(kal_k), rx, ry, px, py);
           ESP_LOGI("touch", "Bildpunkt x=%.0f y=%.0f nach %d ms", px, py, id(reaktion_ms));
-          if (px >= 205 && py >= 166 && py <= 212) { id(alles_aus).execute(); return; }
-          if (py < 60 || py > 126) return;
+          if (px >= 205 && py >= 178) { id(alles_aus).execute(); return; }
+          if (py >= 150 && py < 176) {
+            id(testsignal) = !id(testsignal);
+            id(test50hz).set_level(id(testsignal) ? 0.5f : 0.0f);
+            ESP_LOGI("strom", "Testsignal 50 Hz %s", id(testsignal) ? "EIN" : "aus");
+            id(auto_aus).execute();
+            return;
+          }
+          if (py < 56 || py > 116) return;
           for (int i = 0; i < 4; i++) {
             const int x = 8 + i * 77;
             if (px >= x && px < x + 72) {
@@ -237,6 +260,13 @@ interval:
           static int alt[2] = {-1, -1};
           static int zaehler = 0;
           const bool melden = zaehler++ % 20 == 0;
+          if (melden) {
+            const auto s = strom::lesen();
+            char text[64];
+            strom::text(s, text, sizeof(text));
+            ESP_LOGI("strom", "%s, Mitte %.0f mV, +%.1f/-%.1f mV, Test %s", text, s.mitte_mv, s.plus_mv, s.minus_mv,
+                     id(testsignal) ? "EIN" : "aus");
+          }
           for (int i = 0; i < 2; i++) {
             const uint32_t roh = tc::lesen(i);
             tc::werte[i] = tc::auswerten(roh);
@@ -276,7 +306,7 @@ interval:
           }
           const int bild = (id(kal_schritt) + 1) | id(schritt) << 3 | id(maske) << 6 | id(hand) << 10 |
                            id(kal_hinweis) << 11 | id(s1).state << 12 | id(s2).state << 13 |
-                           id(boot_taste).state << 14 | gemeldet << 15 |
+                           id(boot_taste).state << 14 | gemeldet << 15 | id(testsignal) << 18 |
                            (id(kal_schritt) >= 0 ? (int) sam.aktiv << 16 | (int) (sam.n >= 14) << 17 : 0);
           if (bild != bild_alt || (!sam.aktiv && jetzt - gezeichnet >= 1000)) {
             bild_alt = bild;
@@ -384,36 +414,45 @@ display:
 
       it.filled_rectangle(0, 0, 320, 28, rot);
       it.print(160, 14, id(f_gross), weiss, TextAlign::CENTER, "RELAISTEST - OHNE 230 V");
-      if (id(hand)) it.print(8, 31, id(f_gross), weiss, "Schalten per Touch");
-      else it.printf(8, 31, id(f_gross), weiss, "Schritt %d: %s", id(schritt), NAME[id(schritt)]);
+      if (id(hand)) it.print(8, 29, id(f_gross), weiss, "Schalten per Touch");
+      else it.printf(8, 29, id(f_gross), weiss, "Schritt %d: %s", id(schritt), NAME[id(schritt)]);
 
       const bool ein[4] = {id(k1).state, id(k2).state, id(k3).state, id(k4).state};
       for (int i = 0; i < 4; i++) {
         const int x = 8 + i * 77;
-        it.filled_rectangle(x, 64, 72, 58, ein[i] ? orange : grau);
+        it.filled_rectangle(x, 60, 72, 52, ein[i] ? orange : grau);
         const auto farbe = ein[i] ? schwarz : weiss;
-        it.printf(x + 36, 82, id(f_gross), farbe, TextAlign::CENTER, "K%d", i + 1);
-        it.print(x + 36, 108, id(f_klein), farbe, TextAlign::CENTER, ein[i] ? "EIN" : "aus");
+        it.printf(x + 36, 76, id(f_gross), farbe, TextAlign::CENTER, "K%d", i + 1);
+        it.print(x + 36, 99, id(f_klein), farbe, TextAlign::CENTER, ein[i] ? "EIN" : "aus");
       }
 
       for (int i = 0; i < 2; i++) {
         char text[64];
         tc::text(tc::werte[i], text, sizeof(text));
         const auto farbe = tc::werte[i].status == tc::OK ? weiss : tc::werte[i].status == tc::FEHLT ? grau : orange;
-        it.print(8, 127 + i * 20, id(f_klein), farbe, i ? "Rauchrohr:" : "Brennkorb:");
-        it.print(96, 127 + i * 20, id(f_klein), farbe, text);
+        it.print(8, 114 + i * 20, id(f_klein), farbe, i ? "Rauchrohr:" : "Brennkorb:");
+        it.print(96, 114 + i * 20, id(f_klein), farbe, text);
       }
 
-      it.printf(8, 172, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
+      {
+        const auto w = strom::lesen();
+        char text[64];
+        strom::text(w, text, sizeof(text));
+        const auto farbe = w.status == strom::FEHLT ? grau : w.status == strom::OK ? weiss : orange;
+        it.print(8, 154, id(f_klein), id(testsignal) ? blau : farbe, id(testsignal) ? "Strom Test:" : "Strom:");
+        it.print(96, 154, id(f_klein), farbe, text);
+      }
+
+      it.printf(8, 178, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
                 id(s1).state ? "EIN" : "-", id(s2).state ? "EIN" : "-", id(boot_taste).state ? "EIN" : "-");
       const unsigned t = millis() / 1000;
-      it.printf(8, 194, id(f_klein), weiss, "V0.6  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
-      it.printf(8, 216, id(f_klein), weiss, "Start: %.18s", id(neustartgrund).state.c_str());
+      it.printf(8, 198, id(f_klein), weiss, "V0.7  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
+      it.printf(8, 218, id(f_klein), weiss, "Start: %.18s", id(neustartgrund).state.c_str());
 
-      it.filled_rectangle(212, 168, 100, 42, rot);
-      it.print(262, 189, id(f_klein), weiss, TextAlign::CENTER, "ALLES AUS");
-      if (id(kal_ok)) it.printf(312, 216, id(f_klein), weiss, TextAlign::TOP_RIGHT, "%.0f px / %d ms", id(kal_fehler), id(reaktion_ms));
-      else it.print(312, 216, id(f_klein), orange, TextAlign::TOP_RIGHT, "Touch: nein");
+      it.filled_rectangle(212, 180, 100, 34, rot);
+      it.print(262, 197, id(f_klein), weiss, TextAlign::CENTER, "ALLES AUS");
+      if (id(kal_ok)) it.printf(312, 218, id(f_klein), weiss, TextAlign::TOP_RIGHT, "%.0f px / %d ms", id(kal_fehler), id(reaktion_ms));
+      else it.print(312, 218, id(f_klein), orange, TextAlign::TOP_RIGHT, "Touch: nein");
 
       if (id(kal_ok) && sam.n > 2) {
         float px, py;
