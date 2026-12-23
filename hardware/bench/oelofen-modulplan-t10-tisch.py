@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch j (23.12.2026): ESP32, Display, Relais, zwei MAX31855 und Stromwandler U6. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch k (23.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen wie hardware/netlist.csv im Repo Tomrom81/OelHeizung. Pins wie T10 und Inbetriebnahme-Software V0.7.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -48,7 +48,7 @@ def P(x, y, s, off=0, links=0):
 
 
 R(20, 20, 2680, 2480, "#fff", 4)
-T(60, 85, "Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur, Strom", 40, b=1)
+T(60, 85, "Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur, Strom, Taster", 40, b=1)
 T(60, 128, "Versorgung nur über USB am ESP32. Keine 230 V, Relaiskontakte bleiben frei.", 25, c=RED, b=1)
 
 # U2 Display, Stiftleiste links
@@ -73,11 +73,11 @@ R(X, 1120, 400, 1145, "#20262e")
 for y, s, z, b in ((1590, "U1", 38, 1), (1632, "ESP32-S3", 28, 1), (1666, "DevKitC-1", 24, 0), (1696, "N16R8", 24, 0)):
     T(X + 200, y, s, z, "middle", "#fff", b)
 T(X + 200, 1152, "Antenne", 20, "middle", "#cbd5e1")
-le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("TEST_50HZ", "R20", "wein", 1), 6: ("TC2_CS", "U5 CS", "lila", 1),
+le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("TEST_50HZ", "R20", "wein", 1), 5: ("BTN_START", "S1", "tuerkis", 1), 8: ("BTN_ACK", "S2", "braun", 1), 6: ("TC2_CS", "U5 CS", "lila", 1),
       7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI2_SCK", "U4, U5 CLK", "gruen", 1), 10: ("SPI2_MISO", "U4, U5 DO", "hellblau", 1),
       11: ("TC1_CS", "U4 CS", "pink", 1), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("LCD_CS", "U2 CS", "violett"),
       16: ("SPI1_MOSI", "U2 T_DIN", "blau"), 17: ("SPI1_SCK", "U2 T_CLK", "gelb"), 18: ("SPI1_MISO", "U2 T_OUT", "weiss"),
-      19: ("TP_CS", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4, U5, U6 GND", "schwarz")}
+      19: ("TP_CS", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4–U6, S1, S2", "schwarz")}
 ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CT_ADC", "U6 OUT", "oliv", 1), 15: ("REL_SPARE", "U7 IN4", "blau")}
 direkt = {6: ("REL_IGN", "weiss"), 7: ("REL_SV", "grau"), 8: ("REL_M1", "violett")}
 for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
@@ -160,6 +160,17 @@ T(2422, 742, "↓ TEST_R", 21, c=CO["wein"], b=1)
 T(2422, 780, "W1: 10 Windungen", 21, b=1)
 T(2422, 806, "durch das Loch von U6", 20)
 
+# Taster gegen GND, Pull-up im ESP32
+R(330, 2110, 280, 220, B)
+T(330, 2094, "Taster S1, S2", 24, b=1)
+for i, (s, net, z, k) in enumerate((("S1", "BTN_START", "U1 6", "tuerkis"), ("S1", "GND", "U1 G", "schwarz"), ("S2", "BTN_ACK", "U1 16", "braun"), ("S2", "GND", "U1 G", "schwarz"))):
+    N(610, 2145 + 50 * i, net, z, k, 1, 1)
+    P(610, 2145 + 50 * i, s, 0, 1)
+for y, s in ((2170, "nächster Schritt"), (2270, "alles aus")):
+    T(350, y + 8, s, 21)
+T(330, 2362, "Je Taster zwei schräg gegenüberliegende Beine nehmen.", 21)
+T(330, 2392, "Kein Widerstand nötig.", 21)
+
 # Hinweise
 R(50, 190, 790, 370, "#ecfdf5", 3, "#0f766e")
 T(75, 237, "So liest du den Plan", 28, c="#0f766e", b=1)
@@ -168,19 +179,19 @@ for i, s in enumerate(("Gleicher Netzname = miteinander verbunden.", "Grau daneb
                        "SPI1_SCK und SPI1_MOSI: am Display gebrückt,", "zum ESP32 geht je nur eine Ader.")):
     T(75, 287 + 45 * i, s, 23, b=i == 0)
 R(50, 600, 790, 410, "#fff7ed", 3, "#c2410c")
-T(75, 647, "Neu: U4, U5 und U6 anschließen", 28, c="#9a3412", b=1)
+T(75, 647, "Neu: U4, U5, U6 und Taster anschließen", 28, c="#9a3412", b=1)
 for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.",
                        "3V3 und GND über die Schienen + und − verteilen.", "U4 und U5 sind um 180° gedreht gezeichnet.",
                        "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
                        "TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch j", 30, b=1)
-T(2015, 2293, "Neu: Stromwandler U6 mit Prüfschleife", 22, b=1)
+T(2015, 2255, "Rev. T10-Tisch k", 30, b=1)
+T(2015, 2293, "Neu: Taster S1 und S2", 22, b=1)
 T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.7", 22)
-T(2015, 2361, "BOOT = nächster Schritt, RST = alles aus", 22)
+T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 23.12.2026 · Geprüft: –", 20, c="#555")
 
 open("oelofen-modulplan-t10-tisch.svg", "w").write(
-    '<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule links, Relaismodul und Stromwandler rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2720 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round">'
+    '<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule und Taster links, Relaismodul und Stromwandler rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2720 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round">'
     + "\n".join(o) + "</svg>")

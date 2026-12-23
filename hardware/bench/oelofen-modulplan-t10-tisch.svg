@@ -1,5 +1,5 @@
-<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule links, Relaismodul und Stromwandler rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2720 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round"><rect x="20" y="20" width="2680" height="2480" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="4"/>
-<text x="60" y="85" font-size="40" text-anchor="start" fill="#1a1a1a" font-weight="bold">Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur, Strom</text>
+<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule und Taster links, Relaismodul und Stromwandler rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2720 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round"><rect x="20" y="20" width="2680" height="2480" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="4"/>
+<text x="60" y="85" font-size="40" text-anchor="start" fill="#1a1a1a" font-weight="bold">Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur, Strom, Taster</text>
 <text x="60" y="128" font-size="25" text-anchor="start" fill="#b91c1c" font-weight="bold">Versorgung nur über USB am ESP32. Keine 230 V, Relaiskontakte bleiben frei.</text>
 <rect x="1400" y="230" width="700" height="750" rx="6" fill="#eef4ff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="1750" y="212" font-size="24" text-anchor="middle" fill="#1a1a1a" font-weight="bold">U2 Display 2,8&quot;, ILI9341 + Touch, von vorne</text>
@@ -117,8 +117,12 @@
 <text x="1424" y="1323" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">4</text>
 <circle cx="1400" cy="1365" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1373" font-size="23" text-anchor="start" fill="#8f99a6">5</text>
-<circle cx="1400" cy="1415" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
-<text x="1424" y="1423" font-size="23" text-anchor="start" fill="#8f99a6">6</text>
+<path d="M1400 1415H1358" stroke="#0f8a8c" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="1197" y="1396" width="161" height="38" rx="6" fill="#0f8a8c" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="1277.5" y="1423" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">BTN_START</text>
+<text x="1185" y="1422" font-size="20" text-anchor="end" fill="#4b5563">S1</text>
+<circle cx="1400" cy="1415" r="12" fill="#0f8a8c" stroke="#fff" stroke-width="3"/>
+<text x="1424" y="1423" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">6</text>
 <path d="M1400 1465H1358" stroke="#6d28d9" stroke-width="8" stroke-dasharray="16 7"/>
 <rect x="1242" y="1446" width="116" height="38" rx="6" fill="#6d28d9" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="1300.0" y="1473" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">TC2_CS</text>
@@ -131,8 +135,12 @@
 <text x="1230" y="1522" font-size="20" text-anchor="end" fill="#4b5563">U2 T_IRQ</text>
 <circle cx="1400" cy="1515" r="12" fill="#0f8a8c" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1523" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">15</text>
-<circle cx="1400" cy="1565" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
-<text x="1424" y="1573" font-size="23" text-anchor="start" fill="#8f99a6">16</text>
+<path d="M1400 1565H1358" stroke="#6d4527" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="1227" y="1546" width="131" height="38" rx="6" fill="#6d4527" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="1292.5" y="1573" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">BTN_ACK</text>
+<text x="1215" y="1572" font-size="20" text-anchor="end" fill="#4b5563">S2</text>
+<circle cx="1400" cy="1565" r="12" fill="#6d4527" stroke="#fff" stroke-width="3"/>
+<text x="1424" y="1573" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">16</text>
 <path d="M1400 1615H1358" stroke="#15803d" stroke-width="8" stroke-dasharray="16 7"/>
 <rect x="1212" y="1596" width="146" height="38" rx="6" fill="#15803d" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="1285.0" y="1623" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">SPI2_SCK</text>
@@ -200,7 +208,7 @@
 <path d="M1400 2215H1358" stroke="#111827" stroke-width="8"/>
 <rect x="1287" y="2196" width="71" height="38" rx="6" fill="#111827" stroke="#111827" stroke-width="3"/>
 <text x="1322.5" y="2223" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
-<text x="1275" y="2222" font-size="20" text-anchor="end" fill="#4b5563">U2, U4, U5, U6 GND</text>
+<text x="1275" y="2222" font-size="20" text-anchor="end" fill="#4b5563">U2, U4–U6, S1, S2</text>
 <circle cx="1400" cy="2215" r="12" fill="#111827" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="2223" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">G</text>
 <path d="M1800 1165H1842" stroke="#111827" stroke-width="8"/>
@@ -452,6 +460,36 @@
 <text x="2422" y="742" font-size="21" text-anchor="start" fill="#9f1239" font-weight="bold">↓ TEST_R</text>
 <text x="2422" y="780" font-size="21" text-anchor="start" fill="#1a1a1a" font-weight="bold">W1: 10 Windungen</text>
 <text x="2422" y="806" font-size="20" text-anchor="start" fill="#1a1a1a">durch das Loch von U6</text>
+<rect x="330" y="2110" width="280" height="220" rx="6" fill="#eef4ff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="330" y="2094" font-size="24" text-anchor="start" fill="#1a1a1a" font-weight="bold">Taster S1, S2</text>
+<path d="M610 2145H652" stroke="#0f8a8c" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="652" y="2126" width="161" height="38" rx="6" fill="#0f8a8c" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="732.5" y="2153" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">BTN_START</text>
+<text x="825" y="2152" font-size="20" text-anchor="start" fill="#4b5563">U1 6</text>
+<circle cx="610" cy="2145" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="588" y="2153" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">S1</text>
+<path d="M610 2195H652" stroke="#111827" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="652" y="2176" width="71" height="38" rx="6" fill="#111827" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="687.5" y="2203" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
+<text x="735" y="2202" font-size="20" text-anchor="start" fill="#4b5563">U1 G</text>
+<circle cx="610" cy="2195" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="588" y="2203" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">S1</text>
+<path d="M610 2245H652" stroke="#6d4527" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="652" y="2226" width="131" height="38" rx="6" fill="#6d4527" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="717.5" y="2253" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">BTN_ACK</text>
+<text x="795" y="2252" font-size="20" text-anchor="start" fill="#4b5563">U1 16</text>
+<circle cx="610" cy="2245" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="588" y="2253" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">S2</text>
+<path d="M610 2295H652" stroke="#111827" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="652" y="2276" width="71" height="38" rx="6" fill="#111827" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="687.5" y="2303" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
+<text x="735" y="2302" font-size="20" text-anchor="start" fill="#4b5563">U1 G</text>
+<circle cx="610" cy="2295" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="588" y="2303" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">S2</text>
+<text x="350" y="2178" font-size="21" text-anchor="start" fill="#1a1a1a">nächster Schritt</text>
+<text x="350" y="2278" font-size="21" text-anchor="start" fill="#1a1a1a">alles aus</text>
+<text x="330" y="2362" font-size="21" text-anchor="start" fill="#1a1a1a">Je Taster zwei schräg gegenüberliegende Beine nehmen.</text>
+<text x="330" y="2392" font-size="21" text-anchor="start" fill="#1a1a1a">Kein Widerstand nötig.</text>
 <rect x="50" y="190" width="790" height="370" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="3"/>
 <text x="75" y="237" font-size="28" text-anchor="start" fill="#0f766e" font-weight="bold">So liest du den Plan</text>
 <text x="75" y="287" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">Gleicher Netzname = miteinander verbunden.</text>
@@ -461,7 +499,7 @@
 <text x="75" y="467" font-size="23" text-anchor="start" fill="#1a1a1a">SPI1_SCK und SPI1_MOSI: am Display gebrückt,</text>
 <text x="75" y="512" font-size="23" text-anchor="start" fill="#1a1a1a">zum ESP32 geht je nur eine Ader.</text>
 <rect x="50" y="600" width="790" height="410" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="3"/>
-<text x="75" y="647" font-size="28" text-anchor="start" fill="#9a3412" font-weight="bold">Neu: U4, U5 und U6 anschließen</text>
+<text x="75" y="647" font-size="28" text-anchor="start" fill="#9a3412" font-weight="bold">Neu: U4, U5, U6 und Taster anschließen</text>
 <text x="75" y="697" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">USB vorher abziehen.</text>
 <text x="75" y="742" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.</text>
 <text x="75" y="787" font-size="23" text-anchor="start" fill="#1a1a1a">3V3 und GND über die Schienen + und − verteilen.</text>
@@ -470,8 +508,8 @@
 <text x="75" y="922" font-size="23" text-anchor="start" fill="#1a1a1a">Klemme + liegt beim Aufdruck „Yellow +“.</text>
 <text x="75" y="967" font-size="23" text-anchor="start" fill="#1a1a1a">TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.</text>
 <rect x="1990" y="2210" width="680" height="250" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch j</text>
-<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: Stromwandler U6 mit Prüfschleife</text>
+<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch k</text>
+<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: Taster S1 und S2</text>
 <text x="2015" y="2327" font-size="22" text-anchor="start" fill="#1a1a1a">Firmware: oelofen-inbetriebnahme.yaml V0.7</text>
-<text x="2015" y="2361" font-size="22" text-anchor="start" fill="#1a1a1a">BOOT = nächster Schritt, RST = alles aus</text>
+<text x="2015" y="2361" font-size="22" text-anchor="start" fill="#1a1a1a">BOOT wirkt weiterhin wie S1, RST = Neustart</text>
 <text x="2015" y="2425" font-size="20" text-anchor="start" fill="#555">Gezeichnet: Claude (KI), 23.12.2026 · Geprüft: –</text></svg>
