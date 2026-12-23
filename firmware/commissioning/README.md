@@ -4,7 +4,7 @@ ESPHome firmware for bringing up the bench setup T10: ESP32-S3, display with tou
 
 > **Bench only, no 230 V.** No control logic and no protection logic. It must never be used on the stove.
 
-Current version: **V0.7** (2026-12-23), built with ESPHome 2026.12.2. Wiring: [`hardware/bench/`](../../hardware/bench/README.md).
+Current version: **V0.8** (2026-12-23), built with ESPHome 2026.12.2. Wiring: [`hardware/bench/`](../../hardware/bench/README.md).
 
 | File | Content |
 |---|---|
@@ -12,6 +12,7 @@ Current version: **V0.7** (2026-12-23), built with ESPHome 2026.12.2. Wiring: [`
 | `touch_kalibrierung.h` | Touch calibration (5 points, least squares) |
 | `max31855_lesen.h` | Reads both MAX31855 including the fault cause |
 | `strom_messen.h` | Samples the current transformer (10 kHz, 200 ms RMS window) in its own task |
+| `messwerte.h` | 24 h ring buffer in PSRAM and read-only web page |
 | `bin/` | Ready-to-flash images |
 
 Display texts and source comments are in German.
@@ -20,6 +21,17 @@ Display texts and source comments are in German.
 Without an IDE: open <https://web.esphome.io> in Chrome or Edge, connect the board's native USB port and install the `.factory.bin`. If the connection fails, hold BOOT, press RST briefly, release BOOT, then select the port again.
 
 With ESPHome: `esphome run oelofen-inbetriebnahme.yaml`
+
+## Wi-Fi
+Credentials are entered over USB after flashing (Improv, "Configure Wi-Fi" on <https://web.esphome.io>) and stored in the flash of the board. They are not part of this repository. The display shows the IP address.
+
+| Path | Content |
+|---|---|
+| `/` | Live values and the last hour |
+| `/messung.csv` | All stored values, one row per second, up to 24 h |
+| `/daten.json`, `/verlauf.json` | Data for the page |
+
+The page is unencrypted, has no login and is meant for the home network only. It is read-only: relays cannot be switched over Wi-Fi. Values are lost on restart. Status codes in the CSV: thermocouple 0 missing, 1 ok, 2 open, 3 short to GND, 4 short to VCC; current 0 missing, 1 ok, 2 wrong midpoint, 3 clipped, 4 ADC error.
 
 ## Operation
 | Action | Effect |
@@ -39,5 +51,5 @@ The mA value is only valid after adjusting the potentiometer on the module to 0.
 | Item | Status |
 |---|---|
 | Display, touch (2 px error, 83 ms response), relay control, no relay click on restart | Working on hardware with V0.5 |
-| Temperature (since V0.6) and current display (V0.7) | Compiled, not yet tested on hardware |
+| Temperature (since V0.6), current (V0.7), Wi-Fi and logging (V0.8) | Compiled, not yet tested on hardware |
 | 5V and 3V3 with all four relays on, relay contacts | Not yet measured |

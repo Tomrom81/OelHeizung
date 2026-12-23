@@ -1,11 +1,11 @@
-# Oelofen Inbetriebnahme V0.7 (23.12.2026) - ESPHome
+# Oelofen Inbetriebnahme V0.8 (23.12.2026) - ESPHome
 # NUR AM TISCH, OHNE 230 V, X2 abgesteckt. Keine Steuerung, keine Schutzlogik.
 # Konzept: konzept-inbetriebnahme-sw.md, Pins: Testaufbau T10
 #
 # Aufspielen:  esphome run oelofen-inbetriebnahme.yaml
 # Log ansehen: esphome logs oelofen-inbetriebnahme.yaml
 #
-# Braucht touch_kalibrierung.h, max31855_lesen.h und strom_messen.h im selben Ordner.
+# Braucht touch_kalibrierung.h, max31855_lesen.h, strom_messen.h und messwerte.h im selben Ordner.
 #
 # S1 oder BOOT-Taste kurz: naechster Schritt. S2: alles aus.
 # BOOT-Taste 3 s halten: Touch kalibrieren (startet beim ersten Mal von selbst).
@@ -13,6 +13,8 @@
 # Temperatur (MAX31855: CLK 17, DO 18, CS 8 Brennkorb, CS 7 Rauchrohr) wird nur angezeigt.
 # Stromwandler (OUT an GPIO 1, VCC an 3,3 V) wird nur angezeigt. Zeile "Strom" antippen:
 # Testsignal 50 Hz an GPIO 4 ein/aus, fuer die Pruefschleife 220 Ohm + 10 Windungen.
+# WLAN: nur Anzeige und CSV, schaltet nichts. Zugangsdaten ueber USB eingeben (web.esphome.io,
+# "WLAN konfigurieren"), sie stehen nicht in dieser Datei. Adresse steht am Display.
 # Schritte: 0 aus, 1 K1, 2 K2, 3 K3, 4 K4, 5 K1+K2, 6 alle
 
 esphome:
@@ -22,11 +24,14 @@ esphome:
     - touch_kalibrierung.h
     - max31855_lesen.h
     - strom_messen.h
+    - messwerte.h
   on_boot:
     priority: -100
     then:
-      - logger.log: { level: INFO, format: "START V0.7 (T10): alle Relais aus, Schritt 0" }
-      - lambda: "strom::starten();"
+      - logger.log: { level: INFO, format: "START V0.8 (T10): alle Relais aus, Schritt 0" }
+      - lambda: |-
+          strom::starten();
+          mess::vorbereiten("V0.8");
       - if:
           condition:
             lambda: "return !id(kal_ok);"
@@ -40,12 +45,31 @@ esp32:
   framework:
     type: esp-idf
     advanced:
-      include_builtin_idf_components: [esp_adc]
+      include_builtin_idf_components: [esp_adc, esp_http_server]
 
 logger:
   level: INFO
   # Linke Buchse "USB". Fuer die rechte Buchse "UART"/"COM": UART0
   hardware_uart: USB_SERIAL_JTAG
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+wifi:
+  reboot_timeout: 0s     # ohne WLAN laeuft alles andere weiter
+  on_connect:
+    - lambda: "mess::server_starten();"
+
+improv_serial:
+
+mdns:
+  disabled: true         # Adresse steht am Display
+
+time:
+  - platform: sntp
+    id: uhr
+    timezone: Europe/Vienna
 
 preferences:
   flash_write_interval: 5s
@@ -267,6 +291,20 @@ interval:
             ESP_LOGI("strom", "%s, Mitte %.0f mV, +%.1f/-%.1f mV, Test %s", text, s.mitte_mv, s.plus_mv, s.minus_mv,
                      id(testsignal) ? "EIN" : "aus");
           }
+          if (zaehler % 2 == 0) {                  // einmal pro Sekunde mitschreiben
+            const auto s = strom::lesen();
+            mess::Satz m = {};
+            m.laufzeit = (uint32_t) (esp_timer_get_time() / 1000000);
+            m.brennkorb = tc::werte[0].status == tc::OK ? mess::zehntel(tc::werte[0].fuehler) : mess::KEIN_WERT;
+            m.rauchrohr = tc::werte[1].status == tc::OK ? mess::zehntel(tc::werte[1].fuehler) : mess::KEIN_WERT;
+            m.strom = (uint16_t) std::lround(s.eff_mv * 10);
+            m.status[0] = tc::werte[0].status;
+            m.status[1] = tc::werte[1].status;
+            m.status[2] = s.status;
+            m.bits = id(k1).state | id(k2).state << 1 | id(k3).state << 2 | id(k4).state << 3 | id(testsignal) << 4;
+            snprintf(mess::neustart, sizeof(mess::neustart), "%.39s", id(neustartgrund).state.c_str());
+            mess::schreiben(m);
+          }
           for (int i = 0; i < 2; i++) {
             const uint32_t roh = tc::lesen(i);
             tc::werte[i] = tc::auswerten(roh);
@@ -446,8 +484,13 @@ display:
       it.printf(8, 178, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
                 id(s1).state ? "EIN" : "-", id(s2).state ? "EIN" : "-", id(boot_taste).state ? "EIN" : "-");
       const unsigned t = millis() / 1000;
-      it.printf(8, 198, id(f_klein), weiss, "V0.7  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
-      it.printf(8, 218, id(f_klein), weiss, "Start: %.18s", id(neustartgrund).state.c_str());
+      it.printf(8, 198, id(f_klein), weiss, "V0.8  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
+      if (wifi::global_wifi_component->is_connected()) {
+        char ip[network::IP_ADDRESS_BUFFER_SIZE];
+        it.printf(8, 218, id(f_klein), weiss, "WLAN: %s", wifi::global_wifi_component->get_ip_addresses()[0].str_to(ip));
+      } else {
+        it.print(8, 218, id(f_klein), grau, wifi::global_wifi_component->has_sta() ? "WLAN: sucht" : "WLAN: nicht eingerichtet");
+      }
 
       it.filled_rectangle(212, 180, 100, 34, rot);
       it.print(262, 197, id(f_klein), weiss, TextAlign::CENTER, "ALLES AUS");
