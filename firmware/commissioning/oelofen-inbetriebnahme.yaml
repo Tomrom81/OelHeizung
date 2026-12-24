@@ -1,11 +1,11 @@
-# Oelofen Inbetriebnahme V0.8 (23.12.2026) - ESPHome
+# Oelofen Inbetriebnahme V0.9 (24.12.2026) - ESPHome
 # NUR AM TISCH, OHNE 230 V, X2 abgesteckt. Keine Steuerung, keine Schutzlogik.
 # Konzept: konzept-inbetriebnahme-sw.md, Pins: Testaufbau T10
 #
 # Aufspielen:  esphome run oelofen-inbetriebnahme.yaml
 # Log ansehen: esphome logs oelofen-inbetriebnahme.yaml
 #
-# Braucht touch_kalibrierung.h, max31855_lesen.h, strom_messen.h und messwerte.h im selben Ordner.
+# Braucht touch_kalibrierung.h, max31855_lesen.h, strom_messen.h, messwerte.h und update_wlan.h im selben Ordner.
 #
 # S1 oder BOOT-Taste kurz: naechster Schritt. S2: alles aus.
 # BOOT-Taste 3 s halten: Touch kalibrieren (startet beim ersten Mal von selbst).
@@ -15,23 +15,27 @@
 # Testsignal 50 Hz an GPIO 4 ein/aus, fuer die Pruefschleife 220 Ohm + 10 Windungen.
 # WLAN: nur Anzeige und CSV, schaltet nichts. Zugangsdaten ueber USB eingeben (web.esphome.io,
 # "WLAN konfigurieren"), sie stehen nicht in dieser Datei. Adresse steht am Display.
+# Update ueber WLAN: Zeile "WLAN" am Display antippen und erlauben, dann http://<Adresse>/update
+# mit der .ota.bin. Startet die neue Version nicht 1 min lang sauber, kommt die alte zurueck.
 # Schritte: 0 aus, 1 K1, 2 K2, 3 K3, 4 K4, 5 K1+K2, 6 alle
 
 esphome:
   name: oelofen-inbetriebnahme
   friendly_name: Oelofen Inbetriebnahme
+  build_flags: ["-DUSE_OTA_ROLLBACK"]  # ESPHome soll nicht sofort selbst bestaetigen
   includes:
     - touch_kalibrierung.h
     - max31855_lesen.h
     - strom_messen.h
+    - update_wlan.h
     - messwerte.h
   on_boot:
     priority: -100
     then:
-      - logger.log: { level: INFO, format: "START V0.8 (T10): alle Relais aus, Schritt 0" }
+      - logger.log: { level: INFO, format: "START V0.9 (T10): alle Relais aus, Schritt 0" }
       - lambda: |-
           strom::starten();
-          mess::vorbereiten("V0.8");
+          mess::vorbereiten("V0.9");
       - if:
           condition:
             lambda: "return !id(kal_ok);"
@@ -44,6 +48,8 @@ esp32:
   flash_size: 16MB
   framework:
     type: esp-idf
+    sdkconfig_options:   # neue Version laeuft auf Probe, bestaetigt wird sie im interval unten
+      CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE: y
     advanced:
       include_builtin_idf_components: [esp_adc, esp_http_server]
 
@@ -178,6 +184,12 @@ script:
       - script.execute: anwenden
   - id: weiter
     then:
+      - if:              # waehrend Frage, Freigabe oder Update schaltet nichts
+          condition:
+            lambda: "return upd::zustand != upd::ZU;"
+          then:
+            - lambda: "upd::sperren();"
+            - script.stop: weiter
       - lambda: |-
           static const uint8_t MASKE[7] = {0b0000, 0b0001, 0b0010, 0b0100, 0b1000, 0b0011, 0b1111};
           id(schritt) = (id(schritt) + 1) % 7;
@@ -188,6 +200,7 @@ script:
   - id: alles_aus
     then:
       - script.stop: auto_aus
+      - lambda: "upd::sperren();"
       - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false; id(testsignal) = false; id(test50hz).set_level(0);"
       - script.execute: anwenden
 
@@ -195,6 +208,7 @@ script:
     then:
       - script.execute: alles_aus
       - lambda: |-
+          if (upd::zustand != upd::ZU) return;
           id(kal_schritt) = 0;
           id(kal_hinweis) = false;
           touchkal::sammler.leeren();
@@ -256,6 +270,18 @@ script:
           float px, py;
           touchkal::umrechnen(id(kal_k), rx, ry, px, py);
           ESP_LOGI("touch", "Bildpunkt x=%.0f y=%.0f nach %d ms", px, py, id(reaktion_ms));
+          if (upd::zustand != upd::ZU) {           // Update-Bild: rechts ja, links nein
+            if (py < 150) return;
+            if (upd::zustand == upd::FRAGE && px > 165) upd::freigeben();
+            else if (px < 155) upd::sperren();
+            return;
+          }
+          if (px < 200 && py >= 212 && wifi::global_wifi_component->is_connected() && !upd::auf_probe()) {
+            id(alles_aus).execute();
+            upd::frei_bis = upd::jetzt_ms() + 30000;
+            upd::zustand = upd::FRAGE;
+            return;
+          }
           if (px >= 205 && py >= 178) { id(alles_aus).execute(); return; }
           if (py >= 150 && py < 176) {
             id(testsignal) = !id(testsignal);
@@ -277,6 +303,20 @@ script:
           }
 
 interval:
+  # Freigabe laeuft ab, nach fertigem Update neu starten.
+  - interval: 250ms
+    then:
+      - lambda: |-
+          static uint32_t fertig_seit = 0;
+          static bool bestaetigt = false;
+          if (!bestaetigt && millis() > 60000) {
+            bestaetigt = true;
+            upd::bestaetigen();
+          }
+          if (upd::rest_s() == 0) upd::sperren();
+          if (upd::zustand != upd::FERTIG) { fertig_seit = 0; return; }
+          if (fertig_seit == 0) fertig_seit = millis();
+          if (millis() - fertig_seit > 1500) App.safe_reboot();
   # Temperaturen lesen (dauert unter 1 ms), Log bei Statuswechsel und alle 10 s.
   - interval: 500ms
     then:
@@ -344,7 +384,7 @@ interval:
           }
           const int bild = (id(kal_schritt) + 1) | id(schritt) << 3 | id(maske) << 6 | id(hand) << 10 |
                            id(kal_hinweis) << 11 | id(s1).state << 12 | id(s2).state << 13 |
-                           id(boot_taste).state << 14 | gemeldet << 15 | id(testsignal) << 18 |
+                           id(boot_taste).state << 14 | gemeldet << 15 | id(testsignal) << 18 | (int) upd::zustand << 19 |
                            (id(kal_schritt) >= 0 ? (int) sam.aktiv << 16 | (int) (sam.n >= 14) << 17 : 0);
           if (bild != bild_alt || (!sam.aktiv && jetzt - gezeichnet >= 1000)) {
             bild_alt = bild;
@@ -450,6 +490,31 @@ display:
         return;
       }
 
+      if (upd::zustand != upd::ZU) {
+        const int uz = upd::zustand;
+        it.print(160, 24, id(f_gross), orange, TextAlign::CENTER, "Update über WLAN");
+        it.print(160, 54, id(f_klein), weiss, TextAlign::CENTER, "Alle Relais sind aus.");
+        if (uz == upd::FRAGE) {
+          it.print(160, 98, id(f_gross), weiss, TextAlign::CENTER, "Update 5 min erlauben?");
+          it.filled_rectangle(165, 158, 147, 66, orange);
+          it.print(238, 191, id(f_gross), schwarz, TextAlign::CENTER, "Erlauben");
+        } else if (uz == upd::FREI) {
+          char ip[network::IP_ADDRESS_BUFFER_SIZE];
+          it.printf(160, 90, id(f_klein), weiss, TextAlign::CENTER, "http://%s/update",
+                    wifi::global_wifi_component->get_ip_addresses()[0].str_to(ip));
+          it.printf(160, 122, id(f_gross), weiss, TextAlign::CENTER, "Noch %d:%02d", upd::rest_s() / 60, upd::rest_s() % 60);
+        } else {
+          it.print(160, 98, id(f_gross), weiss, TextAlign::CENTER, uz == upd::FERTIG ? "Fertig, Neustart" : "Nicht ausschalten!");
+          it.rectangle(20, 130, 280, 26, weiss);
+          it.filled_rectangle(20, 130, 280 * upd::prozent / 100, 26, orange);
+        }
+        if (uz == upd::FRAGE || uz == upd::FREI) {
+          it.filled_rectangle(8, 158, 147, 66, grau);
+          it.print(81, 191, id(f_gross), weiss, TextAlign::CENTER, "Abbrechen");
+        }
+        return;
+      }
+
       it.filled_rectangle(0, 0, 320, 28, rot);
       it.print(160, 14, id(f_gross), weiss, TextAlign::CENTER, "RELAISTEST - OHNE 230 V");
       if (id(hand)) it.print(8, 29, id(f_gross), weiss, "Schalten per Touch");
@@ -484,8 +549,12 @@ display:
       it.printf(8, 178, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
                 id(s1).state ? "EIN" : "-", id(s2).state ? "EIN" : "-", id(boot_taste).state ? "EIN" : "-");
       const unsigned t = millis() / 1000;
-      it.printf(8, 198, id(f_klein), weiss, "V0.8  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
-      if (wifi::global_wifi_component->is_connected()) {
+      it.printf(8, 198, id(f_klein), weiss, "V0.9  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
+      static bool probe = upd::auf_probe();
+      if (probe && t > 62) probe = upd::auf_probe();
+      if (probe) {
+        it.print(8, 218, id(f_klein), orange, "Neue Version: nicht aus!");
+      } else if (wifi::global_wifi_component->is_connected()) {
         char ip[network::IP_ADDRESS_BUFFER_SIZE];
         it.printf(8, 218, id(f_klein), weiss, "WLAN: %s", wifi::global_wifi_component->get_ip_addresses()[0].str_to(ip));
       } else {

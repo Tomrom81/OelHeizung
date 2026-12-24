@@ -4,7 +4,7 @@ ESPHome firmware for bringing up the bench setup T10: ESP32-S3, display with tou
 
 > **Bench only, no 230 V.** No control logic and no protection logic. It must never be used on the stove.
 
-Current version: **V0.8** (2026-12-23), built with ESPHome 2026.12.2. Wiring: [`hardware/bench/`](../../hardware/bench/README.md).
+Current version: **V0.9** (2026-12-24), built with ESPHome 2026.12.2. Wiring: [`hardware/bench/`](../../hardware/bench/README.md).
 
 | File | Content |
 |---|---|
@@ -13,7 +13,8 @@ Current version: **V0.8** (2026-12-23), built with ESPHome 2026.12.2. Wiring: [`
 | `max31855_lesen.h` | Reads both MAX31855 including the fault cause |
 | `strom_messen.h` | Samples the current transformer (10 kHz, 200 ms RMS window) in its own task |
 | `messwerte.h` | 24 h ring buffer in PSRAM and read-only web page |
-| `bin/` | Ready-to-flash images |
+| `update_wlan.h` | Firmware update over Wi-Fi |
+| `bin/` | Ready-to-flash images: `.factory.bin` for USB, `.ota.bin` for Wi-Fi |
 
 Display texts and source comments are in German.
 
@@ -33,6 +34,15 @@ Credentials are entered over USB after flashing (Improv, "Configure Wi-Fi" on <h
 
 The page is unencrypted, has no login and is meant for the home network only. It is read-only: relays cannot be switched over Wi-Fi. Values are lost on restart. Status codes in the CSV: thermocouple 0 missing, 1 ok, 2 open, 3 short to GND, 4 short to VCC; current 0 missing, 1 ok, 2 wrong midpoint, 3 clipped, 4 ADC error.
 
+## Update over Wi-Fi
+Needs V0.9 or later, flashed once over USB (the bootloader changed).
+
+1. Tap the "WLAN" row on the display and allow the update. All relays switch off, the permission lasts 5 minutes.
+2. Open `http://<address>/update` and upload the `.ota.bin`.
+3. Do not power off for one minute after the restart. If the new version does not run for one minute, the previous one is restored.
+
+There is deliberately no password: it would be readable in the published images. The permission on the device replaces it. Transfer is unencrypted and images are not signed, so use it in the home network only.
+
 ## Operation
 | Action | Effect |
 |---|---|
@@ -51,5 +61,5 @@ The mA value is only valid after adjusting the potentiometer on the module to 0.
 | Item | Status |
 |---|---|
 | Display, touch (2 px error, 83 ms response), relay control, no relay click on restart | Working on hardware with V0.5 |
-| Temperature (since V0.6), current (V0.7), Wi-Fi and logging (V0.8) | Compiled, not yet tested on hardware |
+| Temperature (since V0.6), current (V0.7), Wi-Fi and logging (V0.8), update over Wi-Fi (V0.9) | Compiled, not yet tested on hardware |
 | 5V and 3V3 with all four relays on, relay contacts | Not yet measured |

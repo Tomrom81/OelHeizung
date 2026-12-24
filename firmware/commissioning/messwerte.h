@@ -1,6 +1,6 @@
 // Mitschreiben im PSRAM und Webseite fuer oelofen-inbetriebnahme.yaml ab V0.8.
-// Die Webseite zeigt nur an. Es gibt absichtlich keinen Weg, ueber WLAN ein Relais zu schalten.
-// Seiten: /  /daten.json  /verlauf.json  /messung.csv
+// Die Webseite zeigt nur an. Ueber WLAN laesst sich kein Relais schalten.
+// Seiten: /  /daten.json  /verlauf.json  /messung.csv, Update siehe update_wlan.h
 #pragma once
 #include <cmath>
 #include <cstdint>
@@ -67,12 +67,12 @@ main{max-width:900px;margin:auto;padding:16px}
 .r .e{background:#ff9600;color:#000;font-weight:600}
 canvas{width:100%;height:260px;display:block}.l{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 18px}.l i{display:inline-block;width:22px;height:5px;margin-right:6px;vertical-align:middle}
 a.k{display:inline-block;background:#1d4ed8;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none}small{opacity:.75}
-</style></head><body><header><h1>Ölofen: Messwerte</h1><p>Tischaufbau ohne 230 V. Diese Seite zeigt nur an.</p></header><main>
+</style></head><body><header><h1>Ölofen: Messwerte</h1><p>Tischaufbau ohne 230 V. Von hier lässt sich nichts schalten.</p></header><main>
 <div class="w"><div>Brennkorb<b id="a">–</b><small id="sa"></small></div><div>Rauchrohr<b id="b">–</b><small id="sb"></small></div><div>Strom<b id="c">–</b><small id="sc"></small></div></div>
 <div class="r" id="r"></div><canvas id="g"></canvas>
 <div class="l"><span><i style="background:#e4572e"></i>Brennkorb °C</span><span><i style="background:#2a9d8f"></i>Rauchrohr °C</span><span>letzte Stunde</span></div>
 <p><a class="k" href="/messung.csv" download>Messwerte als CSV laden</a></p><p><small id="f"></small></p>
-<p><small>Die Werte liegen im Arbeitsspeicher und sind nach einem Neustart weg. Vorher herunterladen.</small></p></main><script>
+<p><small>Die Werte liegen im Arbeitsspeicher und sind nach einem Neustart weg. Vorher herunterladen.</small></p><p><a href="/update">Firmware-Update</a></p></main><script>
 const $=i=>document.getElementById(i),TS=['nicht angeschlossen','','Fühler offen','Kurzschluss gegen GND','Kurzschluss gegen 3,3 V'],
 SS=['nicht angeschlossen','','Mitte falsch','übersteuert','ADC-Fehler'],z=(v,n)=>v.toFixed(n).replace('.',',');let h=[];
 function mal(){const c=$('g'),w=c.clientWidth,H=260,d=devicePixelRatio||1;c.width=w*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
@@ -103,6 +103,7 @@ catch(e){$('f').textContent='Keine Verbindung zum ESP32'}}
 #include "freertos/semphr.h"
 #include "esp_timer.h"
 #include "strom_messen.h"
+#include "update_wlan.h"
 
 namespace mess {
 
@@ -223,10 +224,13 @@ inline void server_starten() {
   c.task_priority = 1;
   c.stack_size = 8192;
   c.lru_purge_enable = true;
+  c.max_uri_handlers = 12;
   if (httpd_start(&server, &c) != ESP_OK) { server = nullptr; return; }
   const httpd_uri_t u[] = {{"/", HTTP_GET, seite, nullptr}, {"/daten.json", HTTP_GET, daten, nullptr},
                            {"/verlauf.json", HTTP_GET, verlauf, nullptr}, {"/messung.csv", HTTP_GET, csv, nullptr}};
   for (const auto &x : u) httpd_register_uri_handler(server, &x);
+  upd::version = version;
+  upd::anmelden(server);
 }
 
 }  // namespace mess
