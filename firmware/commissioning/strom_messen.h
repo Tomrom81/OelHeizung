@@ -30,12 +30,18 @@ inline Wert auswerten(const float *v, int n) {
   w.mitte_mv = m;
   w.roh_mv = std::sqrt(q / n);
   // Nur 50 Hz und die Oberwellen 100, 150, 250, 350 Hz zaehlen. Stoerungen (z. B. WLAN ueber 3V3) fallen weg.
-  double netz = 0;
+  // Sinus aus einer Tabelle: eine 50-Hz-Periode sind genau 25 Werte (10 kHz / 8 / 50 Hz).
+  static float tab[25];
+  static bool fertig = false;
+  if (!fertig) { for (int i = 0; i < 25; i++) tab[i] = std::sin(6.2831853f * i / 25); fertig = true; }
+  const float mf = m;
+  float netz = 0;
   for (int k : {1, 2, 3, 5, 7}) {
-    const double schritt = 2 * 3.14159265358979 * k * 50 * 8 / 10000;  // je Wert, 1250 Werte/s
-    double re = 0, im = 0;
-    for (int i = 0; i < n; i++) { re += (v[i] - m) * std::cos(schritt * i); im += (v[i] - m) * std::sin(schritt * i); }
-    netz += 2 * (re * re + im * im) / ((double) n * n);
+    float a = 0, b = 0;                                // beliebige Phase: sin und um 6/25 Periode versetzt
+    for (int i = 0, j = 0; i < n; i++, j = (j + k) % 25) { a += (v[i] - mf) * tab[j]; b += (v[i] - mf) * tab[(j + 6) % 25]; }
+    const float c6 = tab[6], d6 = tab[(6 + 6) % 25];   // sin(w), sin(2w) mit w = 6/25 Periode
+    const float cosw = d6 / (2 * c6), re = (b - a * cosw) / c6;
+    netz += 2 * (re * re + a * a) / ((float) n * n);
   }
   w.eff_mv = std::sqrt(netz);
   w.plus_mv = hi - m;
