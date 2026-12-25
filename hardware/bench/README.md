@@ -40,7 +40,7 @@ Pins that are not assigned:
 | 19, 20 | blocked | native USB (flashing and log) |
 | TX (43), RX (44) | blocked | UART0, connected to the board's USB serial converter |
 | 0, 3, 45, 46 | do not use | strapping pins, level is read at start; GPIO 0 is the BOOT button |
-| 5, 21, 38, 42, 47 | free | GPIO 5 is the only free one with ADC1 |
+| 5, 21, 38, 42, 47 | free on the bench | reserved for the final build: 5 ball valve end position, 21 display backlight, 38 room sensor, 42 watchdog, 47 emergency stop |
 
 - Relay inputs are active low. JD-VCC on 5V, VCC on 3V3, jumper JD-VCC/VCC removed.
 - MAX31855: Vin on 3V3. Pin 3V0 is an output and stays open.

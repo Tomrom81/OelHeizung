@@ -89,11 +89,11 @@ le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
       19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U9 VBUS", "orange", 1), 21: ("GND", "U2, U4–U6, U9, S1, S2", "schwarz")}
 ri = {0: ("GND", "U7 GND", "schwarz"), 4: ("CO_Alive", "U10 LED grün", "oliv", 1), 3: ("CurrentMeas_ADC", "U6, R21, R22", "braun"), 15: ("Relay_Spare", "U7 IN4", "blau")}
-# Pinstatus: x = gesperrt (vom Board belegt), v = Vorsicht (Startpin), f = frei
+# Pinstatus: x = gesperrt (vom Board belegt), v = Vorsicht (Startpin), f = am Tisch frei, fuer den Endausbau geplant
 FREI, VORS = "#15803d", "#b45309"
 sperr = {"TX": ("x", "USB-Log"), "RX": ("x", "USB-Log"), "37": ("x", ""), "36": ("x", "  PSRAM"), "35": ("x", ""), "20": ("x", "USB D+"), "19": ("x", "USB D−"),
          "0": ("v", "BOOT-Taste"), "45": ("v", "Startpin"), "3": ("v", "Startpin"), "46": ("v", "Startpin"),
-         "5": ("f", "frei"), "42": ("f", "frei"), "38": ("f", "frei"), "47": ("f", "frei"), "21": ("f", "frei")}
+         "5": ("f", "für Endlage"), "42": ("f", "für Watchdog"), "38": ("f", "für Raumfühler"), "47": ("f", "für Not-Aus"), "21": ("f", "für Displaylicht")}
 
 
 def M(x, y, art):  # Zeichen fuer Pinstatus
@@ -235,7 +235,7 @@ T(330, 2392, "Kein Widerstand nötig.", 21)
 R(50, 2425, 950, 220)
 T(75, 2465, "Pins am ESP32", 26, b=1)
 for i, (a, s) in enumerate((("x", "Gesperrt: vom Board selbst belegt (Speicher, USB), nie anschließen"), ("v", "Vorsicht: Pegel beim Start entscheidend, nicht verwenden"),
-                            ("f", "Frei: für Erweiterungen verfügbar (5, 21, 38, 42, 47)"))):
+                            ("f", "Am Tisch frei, für den Endausbau aber schon verplant"))):
     M(92, 2505 + 48 * i, a)
     T(120, 2513 + 48 * i, s, 22)
 
