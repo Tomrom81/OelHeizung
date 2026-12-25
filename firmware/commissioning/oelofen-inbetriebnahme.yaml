@@ -1,11 +1,12 @@
-# Oelofen Inbetriebnahme V0.9.2 (25.12.2026) - ESPHome
+# Oelofen Inbetriebnahme V1.0 (25.12.2026) - ESPHome
 # NUR AM TISCH, OHNE 230 V, X2 abgesteckt. Keine Steuerung, keine Schutzlogik.
 # Konzept: konzept-inbetriebnahme-sw.md, Pins: Testaufbau T10
 #
 # Aufspielen:  esphome run oelofen-inbetriebnahme.yaml
 # Log ansehen: esphome logs oelofen-inbetriebnahme.yaml
 #
-# Braucht touch_kalibrierung.h, max31855_lesen.h, strom_messen.h, messwerte.h und update_wlan.h im selben Ordner.
+# Braucht touch_kalibrierung.h, max31855_lesen.h, strom_messen.h, co_melder.h, protokoll.h, messwerte.h,
+# update_wlan.h und partitionen.csv im selben Ordner.
 #
 # S1 oder BOOT-Taste kurz: naechster Schritt. S2: alles aus.
 # BOOT-Taste 3 s halten: Touch kalibrieren (startet beim ersten Mal von selbst).
@@ -13,7 +14,10 @@
 # Temperatur (MAX31855: CLK 17, DO 18, CS 8 Brennkorb, CS 7 Rauchrohr) wird nur angezeigt.
 # Stromwandler (OUT an GPIO 1, VCC an 3,3 V) wird nur angezeigt. Zeile "Strom" antippen:
 # Testsignal 50 Hz an GPIO 4 ein/aus, fuer die Pruefschleife 220 Ohm + 3 Windungen.
-# WLAN: nur Anzeige und CSV, schaltet nichts. Zugangsdaten ueber USB eingeben (web.esphome.io,
+# CO-Melder (Option): Zeile "CO-Melder" antippen schaltet die Auswertung ein/aus, LED rot an GPIO 15, gruen an GPIO 2.
+# Wird nur angezeigt und aufgezeichnet, schaltet nichts ab.
+# Aufzeichnung: 24 h im PSRAM, mit Partition "messung" (einmal .factory.bin ueber USB) ca. 7 Tage im Flash.
+# WLAN: Diagramm, CSV und Ereignisse markieren, schaltet nichts. Zugangsdaten ueber USB eingeben (web.esphome.io,
 # "WLAN konfigurieren"), sie stehen nicht in dieser Datei. Adresse steht am Display.
 # Update ueber WLAN: Zeile "WLAN" am Display antippen und erlauben, dann http://<Adresse>/update
 # mit der .ota.bin. Startet die neue Version nicht 1 min lang sauber, kommt die alte zurueck.
@@ -27,15 +31,19 @@ esphome:
     - touch_kalibrierung.h
     - max31855_lesen.h
     - strom_messen.h
+    - co_melder.h
+    - protokoll.h
     - update_wlan.h
     - messwerte.h
   on_boot:
     priority: -100
     then:
-      - logger.log: { level: INFO, format: "START V0.9.2 (T10): alle Relais aus, Schritt 0" }
+      - logger.log: { level: INFO, format: "START V1.0 (T10): alle Relais aus, Schritt 0" }
       - lambda: |-
           strom::starten();
-          mess::vorbereiten("V0.9.2");
+          co::aktiv = id(co_ein);
+          co::starten();
+          mess::vorbereiten("V1.0");
       - if:
           condition:
             lambda: "return !id(kal_ok);"
@@ -46,6 +54,7 @@ esp32:
   board: esp32-s3-devkitc-1
   variant: esp32s3
   flash_size: 16MB
+  partitions: partitionen.csv   # wirkt nur beim Aufspielen ueber USB
   framework:
     type: esp-idf
     sdkconfig_options:   # neue Version laeuft auf Probe, bestaetigt wird sie im interval unten
@@ -105,6 +114,10 @@ globals:
   - id: testsignal       # 50 Hz an GPIO 4
     type: bool
     restore_value: no
+    initial_value: "false"
+  - id: co_ein           # CO-Melder angeschlossen, bleibt im Flash gespeichert
+    type: bool
+    restore_value: yes
     initial_value: "false"
   - id: kal_schritt      # -1 = keine Kalibrierung, 0-4 = Ziel, 5 = fehlgeschlagen
     type: int
@@ -290,6 +303,12 @@ script:
             id(auto_aus).execute();
             return;
           }
+          if (px < 200 && py >= 194 && py < 212) {
+            id(co_ein) = !id(co_ein);
+            co::aktiv = id(co_ein);
+            ESP_LOGI("co", "CO-Melder %s", id(co_ein) ? "EIN" : "aus");
+            return;
+          }
           if (py < 56 || py > 116) return;
           for (int i = 0; i < 4; i++) {
             const int x = 8 + i * 77;
@@ -313,6 +332,26 @@ interval:
             bestaetigt = true;
             upd::bestaetigen();
           }
+          static uint32_t sekunde = UINT32_MAX;    // einmal pro Sekunde mitschreiben
+          static uint8_t gesehen = 0;              // auch kurze Zustaende zwischen zwei Saetzen festhalten
+          gesehen |= id(k1).state | id(k2).state << 1 | id(k3).state << 2 | id(k4).state << 3 | id(testsignal) << 4 |
+                     id(s1).state << 5 | id(s2).state << 6;
+          if (mess::laufzeit() != sekunde) {
+            sekunde = mess::laufzeit();
+            const auto s = strom::lesen();
+            mess::Satz m = {};
+            m.brennkorb = tc::werte[0].status == tc::OK ? mess::zehntel(tc::werte[0].fuehler) : mess::KEIN_WERT;
+            m.rauchrohr = tc::werte[1].status == tc::OK ? mess::zehntel(tc::werte[1].fuehler) : mess::KEIN_WERT;
+            m.strom = (uint16_t) std::lround(s.eff_mv * 10);
+            m.status[0] = tc::werte[0].status;
+            m.status[1] = tc::werte[1].status;
+            m.status[2] = s.status;
+            m.co = co::status;
+            m.bits = gesehen;
+            gesehen = 0;
+            snprintf(mess::neustart, sizeof(mess::neustart), "%.39s", id(neustartgrund).state.c_str());
+            mess::schreiben(m);
+          }
           if (upd::rest_s() == 0) upd::sperren();
           if (upd::zustand != upd::FERTIG) { fertig_seit = 0; return; }
           if (fertig_seit == 0) fertig_seit = millis();
@@ -330,20 +369,6 @@ interval:
             strom::text(s, text, sizeof(text));
             ESP_LOGI("strom", "%s, ungefiltert %.1f mV, Mitte %.0f mV, +%.1f/-%.1f mV, Test %s", text, s.roh_mv, s.mitte_mv, s.plus_mv, s.minus_mv,
                      id(testsignal) ? "EIN" : "aus");
-          }
-          if (zaehler % 2 == 0) {                  // einmal pro Sekunde mitschreiben
-            const auto s = strom::lesen();
-            mess::Satz m = {};
-            m.laufzeit = (uint32_t) (esp_timer_get_time() / 1000000);
-            m.brennkorb = tc::werte[0].status == tc::OK ? mess::zehntel(tc::werte[0].fuehler) : mess::KEIN_WERT;
-            m.rauchrohr = tc::werte[1].status == tc::OK ? mess::zehntel(tc::werte[1].fuehler) : mess::KEIN_WERT;
-            m.strom = (uint16_t) std::lround(s.eff_mv * 10);
-            m.status[0] = tc::werte[0].status;
-            m.status[1] = tc::werte[1].status;
-            m.status[2] = s.status;
-            m.bits = id(k1).state | id(k2).state << 1 | id(k3).state << 2 | id(k4).state << 3 | id(testsignal) << 4;
-            snprintf(mess::neustart, sizeof(mess::neustart), "%.39s", id(neustartgrund).state.c_str());
-            mess::schreiben(m);
           }
           for (int i = 0; i < 2; i++) {
             const uint32_t roh = tc::lesen(i);
@@ -384,7 +409,7 @@ interval:
           }
           const int bild = (id(kal_schritt) + 1) | id(schritt) << 3 | id(maske) << 6 | id(hand) << 10 |
                            id(kal_hinweis) << 11 | id(s1).state << 12 | id(s2).state << 13 |
-                           id(boot_taste).state << 14 | gemeldet << 15 | id(testsignal) << 18 | (int) upd::zustand << 19 |
+                           id(boot_taste).state << 14 | gemeldet << 15 | id(testsignal) << 18 | co::status << 22 | (int) upd::zustand << 19 |
                            (id(kal_schritt) >= 0 ? (int) sam.aktiv << 16 | (int) (sam.n >= 14) << 17 : 0);
           if (bild != bild_alt || (!sam.aktiv && jetzt - gezeichnet >= 1000)) {
             bild_alt = bild;
@@ -516,7 +541,7 @@ display:
       }
 
       it.filled_rectangle(0, 0, 320, 28, rot);
-      it.print(160, 14, id(f_gross), weiss, TextAlign::CENTER, "RELAISTEST - OHNE 230 V");
+      it.print(160, 14, id(f_gross), weiss, TextAlign::CENTER, co::status == co::ALARM ? "CO-ALARM - LÜFTEN!" : "TISCHTEST - OHNE 230 V");
       if (id(hand)) it.print(8, 29, id(f_gross), weiss, "Schalten per Touch");
       else it.printf(8, 29, id(f_gross), weiss, "Schritt %d: %s", id(schritt), NAME[id(schritt)]);
 
@@ -549,14 +574,16 @@ display:
       it.printf(8, 178, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
                 id(s1).state ? "EIN" : "-", id(s2).state ? "EIN" : "-", id(boot_taste).state ? "EIN" : "-");
       const unsigned t = millis() / 1000;
-      it.printf(8, 198, id(f_klein), weiss, "V0.9.2  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
+      const int cs = co::status;
+      const auto cf = cs == co::AUS || cs == co::WARTET ? grau : cs == co::OK ? weiss : orange;
+      it.printf(8, 198, id(f_klein), cf, "CO-Melder: %s", cs == co::WARTET ? "wartet" : cs == co::STILL ? "kein Signal" : cs == co::GESTOERT ? "gestört" : co::TEXT[cs]);
       static bool probe = upd::auf_probe();
       if (probe && t > 62) probe = upd::auf_probe();
       if (probe) {
         it.print(8, 218, id(f_klein), orange, "Neue Version: nicht aus!");
       } else if (wifi::global_wifi_component->is_connected()) {
         char ip[network::IP_ADDRESS_BUFFER_SIZE];
-        it.printf(8, 218, id(f_klein), weiss, "WLAN: %s", wifi::global_wifi_component->get_ip_addresses()[0].str_to(ip));
+        it.printf(8, 218, id(f_klein), weiss, "WLAN: %s  V1.0", wifi::global_wifi_component->get_ip_addresses()[0].str_to(ip));
       } else {
         it.print(8, 218, id(f_klein), grau, wifi::global_wifi_component->has_sta() ? "WLAN: sucht" : "WLAN: nicht eingerichtet");
       }

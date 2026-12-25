@@ -4,7 +4,7 @@ ESPHome firmware for bringing up the bench setup T10: ESP32-S3, display with tou
 
 > **Bench only, no 230 V.** No control logic and no protection logic. It must never be used on the stove.
 
-Current version: **V0.9.2** (2026-12-25), built with ESPHome 2026.12.2. Wiring: [`hardware/bench/`](../../hardware/bench/README.md).
+Current version: **V1.0** (2026-12-25), built with ESPHome 2026.12.2. Wiring: [`hardware/bench/`](../../hardware/bench/README.md).
 
 | File | Content |
 |---|---|
@@ -12,7 +12,10 @@ Current version: **V0.9.2** (2026-12-25), built with ESPHome 2026.12.2. Wiring: 
 | `touch_kalibrierung.h` | Touch calibration (5 points, least squares) |
 | `max31855_lesen.h` | Reads both MAX31855 including the fault cause |
 | `strom_messen.h` | Samples the current transformer (10 kHz, 200 ms RMS window) in its own task |
-| `messwerte.h` | 24 h ring buffer in PSRAM and read-only web page |
+| `co_melder.h` | Decodes the LED signals of an optional CO alarm (GPIO 15 red, GPIO 2 green) |
+| `protokoll.h` | Ring log in the flash partition `messung` |
+| `partitionen.csv` | Partition table with the 9.5 MB log partition |
+| `messwerte.h` | 24 h ring buffer in PSRAM, web page with chart and CSV |
 | `update_wlan.h` | Firmware update over Wi-Fi |
 | `bin/` | Ready-to-flash images: `.factory.bin` for USB, `.ota.bin` for Wi-Fi |
 
@@ -28,11 +31,15 @@ Credentials are entered over USB after flashing (Improv, "Configure Wi-Fi" on <h
 
 | Path | Content |
 |---|---|
-| `/` | Live values and the last hour |
-| `/messung.csv` | All stored values, one row per second, up to 24 h |
+| `/` | Live values and one chart with temperatures, transformer current, relays, buttons, CO alarm and events (10 min to 24 h) |
+| `/messung.csv?h=24` | One row per second, last 24 h. `h=0` returns the whole flash log |
 | `/daten.json`, `/verlauf.json` | Data for the page |
 
-The page is unencrypted, has no login and is meant for the home network only. It is read-only: relays cannot be switched over Wi-Fi. Values are lost on restart. Status codes in the CSV: thermocouple 0 missing, 1 ok, 2 open, 3 short to GND, 4 short to VCC; current 0 missing, 1 ok, 2 wrong midpoint, 3 clipped, 4 ADC error.
+The page is unencrypted, has no login and is meant for the home network only. Relays cannot be switched over Wi-Fi, the page can only set event markers in the log.
+
+The log survives a restart only if the partition `messung` exists. It is created by flashing the V1.0 `.factory.bin` over USB once (about 7 days at one row per second, at most one minute is lost on power failure). After an update over Wi-Fi alone, values stay in PSRAM and are lost on restart.
+
+CO status: 0 off, 1 waiting for the first sign of life, 2 ok, 3 no sign of life for 3 minutes, 4 disturbed signal, 5 alarm. Status codes in the CSV: thermocouple 0 missing, 1 ok, 2 open, 3 short to GND, 4 short to VCC; current 0 missing, 1 ok, 2 wrong midpoint, 3 clipped, 4 ADC error.
 
 ## Update over Wi-Fi
 Needs V0.9 or later, flashed once over USB (the bootloader changed).
@@ -50,9 +57,10 @@ There is deliberately no password: it would be readable in the published images.
 | BOOT, hold for 3 s | Calibrate the touch panel (starts by itself without a stored calibration) |
 | Tap K1–K4 | Toggle this relay |
 | Tap the "Strom" row | 50 Hz test signal on GPIO 4 on/off |
+| Tap the "CO-Melder" row | Evaluation of the CO alarm on/off (off by default, stored) |
 | Tap "ALLES AUS" | All relays and the test signal off |
 
-All relays switch off after 5 minutes without input and are off after every restart. Temperatures and current are displayed only and switch nothing.
+All relays switch off after 5 minutes without input and are off after every restart. Temperatures, current and the CO alarm are displayed and logged only, they switch nothing.
 
 ## Adjusting the current transformer
 The module output carries AC only. Two 10 kΩ resistors from GPIO 1 to 3V3 and GND set the midpoint (measured 1.29 V). V0.9.1 accepts 1.0 to 1.9 V, earlier versions reject it. With V0.9.1 the reading fluctuated between 1 and 12 mV without current and showed 20 to 23 mV with the test loop. V0.9.2 counts only 50 Hz and its harmonics 100, 150, 250 and 350 Hz and shows the median of one second, so the value is slightly below true RMS for distorted currents.
@@ -66,5 +74,7 @@ The mA value is only valid after adjusting the potentiometer on the module to 0.
 | Wi-Fi and update over Wi-Fi (V0.9) | Working on hardware |
 | MAX31855 U4 answers and reports the open thermocouple | Working on hardware |
 | V0.9.2: current transformer adjusted with the test loop (median 9.7 mV with test signal, 0.4 mV without), CSV logging | Working on hardware |
+| V1.0: chart, flash log, CO decoding | Tested on a PC with simulated data, not yet on hardware |
 | Temperature values (since V0.6) | Compiled, not yet tested on hardware |
-| 5V and 3V3 with all four relays on, relay contacts | Not yet measured |
+| 5V and 3V3 with all four relays on | Measured over USB: 4.22 V and 3.07 V, too low; supply through U9 planned |
+| Relay contacts | Not yet measured |

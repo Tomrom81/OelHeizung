@@ -1,6 +1,6 @@
-# Modulplan T10-Tisch w (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
+# Modulplan T10-Tisch x (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
-# Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.2.
+# Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V1.0.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
 # Gestrichelt = noch nicht gesteckt (Farben dort nur Vorschlag), sonst Aderfarben wie gesteckt.
 # Erzeugt oelofen-modulplan-t10-tisch.svg.
@@ -56,7 +56,7 @@ def P(x, y, s, off=0, links=0):
     T(x + (-22 if links else 22), y + 8, s, 23, "end" if links else "start", "#777" if off else K, not off)
 
 
-R(20, 20, 2880, 2480, "#fff", 4)
+R(20, 20, 2880, 2650, "#fff", 4)
 T(60, 85, "Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur, Strom, Taster", 40, b=1)
 T(60, 128, "Versorgung nur über U9. Nie USB am ESP32 und U9 gleichzeitig! Keine 230 V, Relaiskontakte bleiben frei.", 25, c=RED, b=1)
 
@@ -88,7 +88,7 @@ le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot
       11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila"), 14: ("T_DISP_DATA_COMMAND", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
       19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U9 VBUS", "orange", 1), 21: ("GND", "U2, U4–U6, U9, S1, S2", "schwarz")}
-ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6, R21, R22", "braun"), 15: ("Relay_Spare", "U7 IN4", "blau")}
+ri = {0: ("GND", "U7 GND", "schwarz"), 4: ("CO_Alive", "U10 LED grün", "oliv", 1), 3: ("CurrentMeas_ADC", "U6, R21, R22", "braun"), 15: ("Relay_Spare", "U7 IN4", "blau")}
 direkt = {6: ("Relay_Ignition", "weiss"), 7: ("Relay_Valve", "grau"), 8: ("Relay_Actuator", "violett")}
 for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
                            ("G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G", X + 400, 1, ri)):
@@ -103,7 +103,7 @@ for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 1
             c = direkt[i][1]
         o.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{CO[c] if c else "#4b5563"}" stroke="{K if c == "weiss" else "#fff"}" stroke-width="3"/>')
         T(x - 24 * r, y + 8, s, 23, "end" if r > 0 else "start", "#fff" if c else "#8f99a6", bool(c))
-X_(X, E + 50 * 7, "TP_IRQ")
+N(X, E + 50 * 7, "CO_Alarm", "U10 LED rot", "pink", -1, 1)
 R(X + 80, 2235, 80, 45, "#d1d5db")
 R(X + 240, 2235, 80, 45, "#d1d5db")
 T(X + 200, 2306, "✕ USB hier nicht anstecken", 22, "middle", RED, 1)
@@ -189,6 +189,14 @@ for y, r, art in ((1045, "R21", "Pull-up"), (1160, "R22", "Pull-down")):
     T(2690, y + 28, f"{r}, 10 kΩ", 22, b=1)
     T(2690, y + 56, art, 20)
 
+# U10 CO-Melder FGA-1311, vorlaeufige Option: nur LED-Signale, eigene Batterien
+R(2560, 2110, 310, 215, "#fdf2f8", 3, "#9d174d", 1)
+T(2715, 2092, "U10 CO-Melder, Option", 22, "middle", b=1)
+for y, s, n in ((2150, "LED rot", ("CO_Alarm", "U1 15", "pink")), (2200, "LED grün", ("CO_Alive", "U1 2", "oliv")), (2250, "−V", ("GND", "U1 G", "schwarz"))):
+    N(2560, y, *n, -1, 1)
+    P(2560, y, s)
+T(2582, 2300, "erst Pegel messen!", 20, c=RED, b=1)
+
 # Taster gegen GND, Pull-up im ESP32
 R(330, 2110, 280, 220, B)
 T(330, 2094, "Taster S1, S2", 24, b=1)
@@ -214,13 +222,13 @@ for i, s in enumerate(("Vorher stromlos machen.", "Vin und VCC an 3V3, nicht an 
                        "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
-R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch w", 30, b=1)
-T(2015, 2293, "Neu: R21 Pull-up, R22 Pull-down gezeichnet", 22, b=1)
-T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9.2", 22)
-T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
-T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")
+R(1990, 2380, 680, 250)
+T(2015, 2425, "Rev. T10-Tisch x", 30, b=1)
+T(2015, 2463, "Neu: U10 CO-Melder als Option, Pins 15 und 2", 22, b=1)
+T(2015, 2497, "Firmware: oelofen-inbetriebnahme.yaml V1.0", 22)
+T(2015, 2531, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
+T(2015, 2595, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")
 
 open("oelofen-modulplan-t10-tisch.svg", "w").write(
-    '<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule und Taster links, Relaismodul und Stromwandler rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2920 2520" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round">'
+    '<svg role="img" aria-label="Modulplan mit Netznamen: Display oben, ESP32 darunter, zwei Temperaturmodule und Taster links, Relaismodul und Stromwandler rechts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2920 2690" font-family="DejaVu Sans, Arial, sans-serif" fill="none" stroke-linejoin="round">'
     + "\n".join(o) + "</svg>")

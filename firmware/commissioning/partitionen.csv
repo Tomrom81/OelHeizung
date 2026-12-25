@@ -1,0 +1,7 @@
+# Speicheraufteilung ab V1.0, 16 MB. nvs bleibt an der alten Stelle, damit WLAN und Kalibrierung erhalten bleiben.
+otadata,  data, ota,   0x9000,   0x2000,
+phy_init, data, phy,   0xB000,   0x1000,
+app0,     app,  ota_0, 0x10000,  0x300000,
+app1,     app,  ota_1, 0x310000, 0x300000,
+messung,  data, 0x40,  0x610000, 0x980000,
+nvs,      data, nvs,   0xF90000, 0x70000,
