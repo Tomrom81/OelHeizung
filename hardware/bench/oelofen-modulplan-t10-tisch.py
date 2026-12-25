@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch v (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
+# Modulplan T10-Tisch w (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.2.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -178,13 +178,16 @@ T(2622, 780, "W1: 3 Windungen", 21, b=1)
 T(2622, 806, "durch das Loch von U6", 20)
 
 # R21, R22: Mittelspannung fuer GPIO 1, weil OUT am Modul nur Wechselspannung liefert (gemessen 25.12.2026)
-R(2600, 980, 270, 250, "#fffbeb", 3, "#b45309")
-T(2735, 962, "Mittelspannung für U6", 20, "middle", b=1)
-for y, s, n in ((1020, "R21 oben", ("3V3", "U1 3V3", "rot")), (1105, "Mitte", ("CurrentMeas_ADC", "U1 1", "braun")), (1190, "R22 unten", ("GND", "U1 G", "schwarz"))):
+R(2600, 980, 270, 310, "#fffbeb", 3, "#b45309")
+T(2735, 962, "Pull-up, Pull-down am ADC", 20, "middle", b=1)
+o.append(f'<path d="M2600 1020H2655V1250H2600M2600 1135H2655" stroke="{K}" stroke-width="4"/><circle cx="2655" cy="1135" r="8" fill="{K}"/>')
+for y, n in ((1020, ("3V3", "U1 3V3", "rot")), (1135, ("CurrentMeas_ADC", "U1 1, U6 OUT", "braun")), (1250, ("GND", "U1 G", "schwarz"))):
     N(2600, y, *n, -1)
-    P(2600, y, s)
-T(2622, 1070, "↕ R21 10 kΩ", 21)
-T(2622, 1155, "↕ R22 10 kΩ", 21)
+    P(2600, y, "")
+for y, r, art in ((1045, "R21", "Pull-up"), (1160, "R22", "Pull-down")):
+    R(2640, y, 30, 65, "#fff", 4)
+    T(2690, y + 28, f"{r}, 10 kΩ", 22, b=1)
+    T(2690, y + 56, art, 20)
 
 # Taster gegen GND, Pull-up im ESP32
 R(330, 2110, 280, 220, B)
@@ -212,8 +215,8 @@ for i, s in enumerate(("Vorher stromlos machen.", "Vin und VCC an 3V3, nicht an 
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch v", 30, b=1)
-T(2015, 2293, "Neu: Netz T_DISP_DATA_COMMAND", 22, b=1)
+T(2015, 2255, "Rev. T10-Tisch w", 30, b=1)
+T(2015, 2293, "Neu: R21 Pull-up, R22 Pull-down gezeichnet", 22, b=1)
 T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9.2", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")

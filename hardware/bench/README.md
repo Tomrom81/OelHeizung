@@ -2,7 +2,7 @@
 
 ESP32-S3, display, relay module, two MAX31855, a current transformer and two push buttons, powered with 5 V from a USB-C breakout board (U9). No 230 V, relay contacts stay unconnected.
 
-- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch v (2026-12-25), German
+- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch w (2026-12-25), German
 - [`oelofen-modulplan-t10-tisch.py`](oelofen-modulplan-t10-tisch.py): generates the SVG, make changes there
 
 ## GPIO assignment
@@ -33,7 +33,7 @@ Net names are functional and replace the Rev. 0.1 names in [`netlist.csv`](../ne
 
 - Relay inputs are active low. JD-VCC on 5V, VCC on 3V3, jumper JD-VCC/VCC removed.
 - MAX31855: Vin on 3V3. Pin 3V0 is an output and stays open.
-- U6: VCC on 3V3, do not supply it from 5V. Measured on 2026-12-25: OUT has no stable DC level, 23 mV AC with the test signal and 0 mV without. Bias: R21 10 kΩ from GPIO 1 to 3V3 and R22 10 kΩ from GPIO 1 to GND, measured midpoint 1.29 V (needs firmware V0.9.1).
+- U6: VCC on 3V3, do not supply it from 5V. Measured on 2026-12-25: OUT has no stable DC level, 23 mV AC with the test signal and 0 mV without. Bias: R21 (pull-up) 10 kΩ from GPIO 1 to 3V3 and R22 (pull-down) 10 kΩ from GPIO 1 to GND, measured midpoint 1.29 V (needs firmware V0.9.1).
 - Supply: U9 VBUS feeds 5Vin and JD-VCC through two separate wires (planned, not wired yet). Reason: powered through the board's USB port with all four relays on, 5Vin dropped to 4.22 V and 3V3 to 3.07 V.
 - The board's solder bridge "IN-OUT" is closed, so 5Vin is connected directly to USB. Never connect USB and U9 at the same time.
 - U4, U6 and the test loop are wired. R21 and R22 are wired as well. U5, S1 and S2 are not, and only one thermocouple is available so far.

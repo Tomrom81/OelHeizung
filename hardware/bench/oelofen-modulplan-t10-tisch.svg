@@ -472,28 +472,33 @@
 <text x="2622" y="742" font-size="21" text-anchor="start" fill="#1a1a1a" font-weight="bold">↓ TEST_R</text>
 <text x="2622" y="780" font-size="21" text-anchor="start" fill="#1a1a1a" font-weight="bold">W1: 3 Windungen</text>
 <text x="2622" y="806" font-size="20" text-anchor="start" fill="#1a1a1a">durch das Loch von U6</text>
-<rect x="2600" y="980" width="270" height="250" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="3"/>
-<text x="2735" y="962" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">Mittelspannung für U6</text>
+<rect x="2600" y="980" width="270" height="310" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="3"/>
+<text x="2735" y="962" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">Pull-up, Pull-down am ADC</text>
+<path d="M2600 1020H2655V1250H2600M2600 1135H2655" stroke="#1a1a1a" stroke-width="4"/><circle cx="2655" cy="1135" r="8" fill="#1a1a1a"/>
 <path d="M2600 1020H2558" stroke="#d32f2f" stroke-width="8"/>
 <rect x="2487" y="1001" width="71" height="38" rx="6" fill="#d32f2f" stroke="#d32f2f" stroke-width="3"/>
 <text x="2522.5" y="1028" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">3V3</text>
 <text x="2475" y="1027" font-size="20" text-anchor="end" fill="#4b5563">U1 3V3</text>
 <circle cx="2600" cy="1020" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2622" y="1028" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">R21 oben</text>
-<path d="M2600 1105H2558" stroke="#6d4527" stroke-width="8"/>
-<rect x="2307" y="1086" width="251" height="38" rx="6" fill="#6d4527" stroke="#6d4527" stroke-width="3"/>
-<text x="2432.5" y="1113" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">CurrentMeas_ADC</text>
-<text x="2295" y="1112" font-size="20" text-anchor="end" fill="#4b5563">U1 1</text>
-<circle cx="2600" cy="1105" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2622" y="1113" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">Mitte</text>
-<path d="M2600 1190H2558" stroke="#111827" stroke-width="8"/>
-<rect x="2487" y="1171" width="71" height="38" rx="6" fill="#111827" stroke="#111827" stroke-width="3"/>
-<text x="2522.5" y="1198" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
-<text x="2475" y="1197" font-size="20" text-anchor="end" fill="#4b5563">U1 G</text>
-<circle cx="2600" cy="1190" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2622" y="1198" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">R22 unten</text>
-<text x="2622" y="1070" font-size="21" text-anchor="start" fill="#1a1a1a">↕ R21 10 kΩ</text>
-<text x="2622" y="1155" font-size="21" text-anchor="start" fill="#1a1a1a">↕ R22 10 kΩ</text>
+<text x="2622" y="1028" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold"></text>
+<path d="M2600 1135H2558" stroke="#6d4527" stroke-width="8"/>
+<rect x="2307" y="1116" width="251" height="38" rx="6" fill="#6d4527" stroke="#6d4527" stroke-width="3"/>
+<text x="2432.5" y="1143" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">CurrentMeas_ADC</text>
+<text x="2295" y="1142" font-size="20" text-anchor="end" fill="#4b5563">U1 1, U6 OUT</text>
+<circle cx="2600" cy="1135" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="2622" y="1143" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold"></text>
+<path d="M2600 1250H2558" stroke="#111827" stroke-width="8"/>
+<rect x="2487" y="1231" width="71" height="38" rx="6" fill="#111827" stroke="#111827" stroke-width="3"/>
+<text x="2522.5" y="1258" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">GND</text>
+<text x="2475" y="1257" font-size="20" text-anchor="end" fill="#4b5563">U1 G</text>
+<circle cx="2600" cy="1250" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="2622" y="1258" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold"></text>
+<rect x="2640" y="1045" width="30" height="65" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="4"/>
+<text x="2690" y="1073" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">R21, 10 kΩ</text>
+<text x="2690" y="1101" font-size="20" text-anchor="start" fill="#1a1a1a">Pull-up</text>
+<rect x="2640" y="1160" width="30" height="65" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="4"/>
+<text x="2690" y="1188" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">R22, 10 kΩ</text>
+<text x="2690" y="1216" font-size="20" text-anchor="start" fill="#1a1a1a">Pull-down</text>
 <rect x="330" y="2110" width="280" height="220" rx="6" fill="#eef4ff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="330" y="2094" font-size="24" text-anchor="start" fill="#1a1a1a" font-weight="bold">Taster S1, S2</text>
 <path d="M610 2145H652" stroke="#0f8a8c" stroke-width="8" stroke-dasharray="16 7"/>
@@ -542,8 +547,8 @@
 <text x="75" y="922" font-size="23" text-anchor="start" fill="#1a1a1a">Klemme + liegt beim Aufdruck „Yellow +“.</text>
 <text x="75" y="967" font-size="23" text-anchor="start" fill="#1a1a1a">TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!</text>
 <rect x="1990" y="2210" width="680" height="250" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch v</text>
-<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: Netz T_DISP_DATA_COMMAND</text>
+<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch w</text>
+<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: R21 Pull-up, R22 Pull-down gezeichnet</text>
 <text x="2015" y="2327" font-size="22" text-anchor="start" fill="#1a1a1a">Firmware: oelofen-inbetriebnahme.yaml V0.9.2</text>
 <text x="2015" y="2361" font-size="22" text-anchor="start" fill="#1a1a1a">BOOT wirkt weiterhin wie S1, RST = Neustart</text>
 <text x="2015" y="2425" font-size="20" text-anchor="start" fill="#555">Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –</text></svg>
