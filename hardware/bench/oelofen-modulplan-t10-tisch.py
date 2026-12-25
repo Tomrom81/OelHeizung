@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch m (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch n (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -73,9 +73,9 @@ R(X, 1120, 400, 1145, "#20262e")
 for y, s, z, b in ((1590, "U1", 38, 1), (1632, "ESP32-S3", 28, 1), (1666, "DevKitC-1", 24, 0), (1696, "N16R8", 24, 0)):
     T(X + 200, y, s, z, "middle", "#fff", b)
 T(X + 200, 1152, "Antenne", 20, "middle", "#cbd5e1")
-le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("CurrentMeas_Test_50_Hz", "R20", "wein", 1), 5: ("BTN_START", "S1", "tuerkis", 1), 8: ("BTN_ACK", "S2", "braun", 1), 6: ("SPI_TEMP_CS_TC2", "U5 CS", "lila", 1),
+le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("CurrentMeas_Test_50_Hz", "R20", "wein", 1), 5: ("BTN_START", "S1", "tuerkis", 1), 8: ("BTN_ACK", "S2", "braun", 1), 6: ("SPI_TEMP_CS_TC2", "U5 CS", "gelb", 1),
       7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI_TEMP_SCK", "U4, U5 CLK", "gruen", 1), 10: ("SPI_TEMP_MISO", "U4, U5 DO", "hellblau", 1),
-      11: ("SPI_TEMP_CS_TC1", "U4 CS", "pink", 1), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
+      11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila", 1), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
       19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4–U6, S1, S2", "schwarz")}
 ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6 OUT", "oliv", 1), 15: ("Relay_Spare", "U7 IN4", "blau")}
@@ -102,7 +102,7 @@ T(X + 200, 2402, "X12 USB-C, einzige Versorgung", 24, "middle", b=1)
 T(X + 200, 2436, "linke Buchse „USB“, auch für das Log", 21, "middle")
 
 # U4, U5 MAX31855: um 180 Grad gedreht, Stifte rechts, Klemme links
-for u, tc, ort, y0, cs, gp, c in (("U4", "TC1", "Brennkorb", 1130, "SPI_TEMP_CS_TC1", 8, "pink"), ("U5", "TC2", "Rauchrohr", 1620, "SPI_TEMP_CS_TC2", 7, "lila")):
+for u, tc, ort, y0, cs, gp, c in (("U4", "TC1", "Brennkorb", 1130, "SPI_TEMP_CS_TC1", 8, "lila"), ("U5", "TC2", "Rauchrohr", 1620, "SPI_TEMP_CS_TC2", 7, "gelb")):
     R(330, y0, 280, 320, B)
     T(330, y0 - 16, f"{u} MAX31855, {ort}", 24, b=1)
     for i, (s, net, z, k) in enumerate((("CLK", "SPI_TEMP_SCK", "U1 17", "gruen"), ("CS", cs, f"U1 {gp}", c), ("DO", "SPI_TEMP_MISO", "U1 18", "hellblau"),
@@ -186,8 +186,8 @@ for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V.
                        "TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch m", 30, b=1)
-T(2015, 2293, "Neu: Netznamen nach Funktion", 22, b=1)
+T(2015, 2255, "Rev. T10-Tisch n", 30, b=1)
+T(2015, 2293, "Neu: CS TC1 lila, CS TC2 gelb", 22, b=1)
 T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")

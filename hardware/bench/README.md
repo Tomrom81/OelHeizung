@@ -2,7 +2,7 @@
 
 ESP32-S3, display, relay module, two MAX31855, a current transformer and two push buttons, powered only through USB. No 230 V, relay contacts stay unconnected.
 
-- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch m (2026-12-25), German
+- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch n (2026-12-25), German
 - [`oelofen-modulplan-t10-tisch.py`](oelofen-modulplan-t10-tisch.py): generates the SVG, make changes there
 
 ## GPIO assignment

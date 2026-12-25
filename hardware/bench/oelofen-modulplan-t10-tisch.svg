@@ -123,11 +123,11 @@
 <text x="1185" y="1422" font-size="20" text-anchor="end" fill="#4b5563">S1</text>
 <circle cx="1400" cy="1415" r="12" fill="#0f8a8c" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1423" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">6</text>
-<path d="M1400 1465H1358" stroke="#6d28d9" stroke-width="8" stroke-dasharray="16 7"/>
-<rect x="1107" y="1446" width="251" height="38" rx="6" fill="#6d28d9" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
-<text x="1232.5" y="1473" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">SPI_TEMP_CS_TC2</text>
+<path d="M1400 1465H1358" stroke="#e3b505" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="1107" y="1446" width="251" height="38" rx="6" fill="#e3b505" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="1232.5" y="1473" font-size="22" text-anchor="middle" fill="#1a1a1a" font-weight="bold">SPI_TEMP_CS_TC2</text>
 <text x="1095" y="1472" font-size="20" text-anchor="end" fill="#4b5563">U5 CS</text>
-<circle cx="1400" cy="1465" r="12" fill="#6d28d9" stroke="#fff" stroke-width="3"/>
+<circle cx="1400" cy="1465" r="12" fill="#e3b505" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1473" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">7</text>
 <path d="M1400 1515H1358" stroke="#0f8a8c" stroke-width="8"/>
 <rect x="1242" y="1496" width="116" height="38" rx="6" fill="#0f8a8c" stroke="#0f8a8c" stroke-width="3"/>
@@ -153,11 +153,11 @@
 <text x="1125" y="1672" font-size="20" text-anchor="end" fill="#4b5563">U4, U5 DO</text>
 <circle cx="1400" cy="1665" r="12" fill="#0284c7" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1673" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">18</text>
-<path d="M1400 1715H1358" stroke="#db2777" stroke-width="8" stroke-dasharray="16 7"/>
-<rect x="1107" y="1696" width="251" height="38" rx="6" fill="#db2777" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M1400 1715H1358" stroke="#6d28d9" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="1107" y="1696" width="251" height="38" rx="6" fill="#6d28d9" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="1232.5" y="1723" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">SPI_TEMP_CS_TC1</text>
 <text x="1095" y="1722" font-size="20" text-anchor="end" fill="#4b5563">U4 CS</text>
-<circle cx="1400" cy="1715" r="12" fill="#db2777" stroke="#fff" stroke-width="3"/>
+<circle cx="1400" cy="1715" r="12" fill="#6d28d9" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1723" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">8</text>
 <circle cx="1400" cy="1765" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1773" font-size="23" text-anchor="start" fill="#8f99a6">3</text>
@@ -288,8 +288,8 @@
 <text x="870" y="1172" font-size="20" text-anchor="start" fill="#4b5563">U1 17</text>
 <circle cx="610" cy="1165" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="588" y="1173" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">CLK</text>
-<path d="M610 1215H652" stroke="#db2777" stroke-width="8" stroke-dasharray="16 7"/>
-<rect x="652" y="1196" width="251" height="38" rx="6" fill="#db2777" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M610 1215H652" stroke="#6d28d9" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="652" y="1196" width="251" height="38" rx="6" fill="#6d28d9" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="777.5" y="1223" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">SPI_TEMP_CS_TC1</text>
 <text x="915" y="1222" font-size="20" text-anchor="start" fill="#4b5563">U1 8</text>
 <circle cx="610" cy="1215" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
@@ -332,9 +332,9 @@
 <text x="870" y="1662" font-size="20" text-anchor="start" fill="#4b5563">U1 17</text>
 <circle cx="610" cy="1655" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="588" y="1663" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">CLK</text>
-<path d="M610 1705H652" stroke="#6d28d9" stroke-width="8" stroke-dasharray="16 7"/>
-<rect x="652" y="1686" width="251" height="38" rx="6" fill="#6d28d9" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
-<text x="777.5" y="1713" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">SPI_TEMP_CS_TC2</text>
+<path d="M610 1705H652" stroke="#e3b505" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="652" y="1686" width="251" height="38" rx="6" fill="#e3b505" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="777.5" y="1713" font-size="22" text-anchor="middle" fill="#1a1a1a" font-weight="bold">SPI_TEMP_CS_TC2</text>
 <text x="915" y="1712" font-size="20" text-anchor="start" fill="#4b5563">U1 7</text>
 <circle cx="610" cy="1705" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="588" y="1713" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">CS</text>
@@ -508,8 +508,8 @@
 <text x="75" y="922" font-size="23" text-anchor="start" fill="#1a1a1a">Klemme + liegt beim Aufdruck „Yellow +“.</text>
 <text x="75" y="967" font-size="23" text-anchor="start" fill="#1a1a1a">TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.</text>
 <rect x="1990" y="2210" width="680" height="250" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch m</text>
-<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: Netznamen nach Funktion</text>
+<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch n</text>
+<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: CS TC1 lila, CS TC2 gelb</text>
 <text x="2015" y="2327" font-size="22" text-anchor="start" fill="#1a1a1a">Firmware: oelofen-inbetriebnahme.yaml V0.9</text>
 <text x="2015" y="2361" font-size="22" text-anchor="start" fill="#1a1a1a">BOOT wirkt weiterhin wie S1, RST = Neustart</text>
 <text x="2015" y="2425" font-size="20" text-anchor="start" fill="#555">Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –</text></svg>
