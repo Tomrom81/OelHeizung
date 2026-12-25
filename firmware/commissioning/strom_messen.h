@@ -31,10 +31,12 @@ inline Wert auswerten(const float *v, int n) {
   w.eff_mv = std::sqrt(q / n);
   w.plus_mv = hi - m;
   w.minus_mv = m - lo;
-  if (m < 300) w.status = FEHLT;                       // Pull-down zieht den offenen Eingang auf 0
-  else if (m < 1300 || m > 2000) w.status = MITTE_FALSCH;  // erwartet VCC/2 = 1,65 V
-  // Der LM358 kommt bei 3,3 V nach oben nicht weit: abgeschnittene obere Halbwelle erkennen
-  else if (hi > 1900 || (w.minus_mv > 100 && w.plus_mv < 0.75f * w.minus_mv)) w.status = UEBERSTEUERT;
+  // OUT liefert nur Wechselspannung, die Mitte kommt von R21/R22 (2 x 10 kOhm) an GPIO 1.
+  // Durch Pull-down und Modul liegt sie unter VCC/2, gemessen 1,29 V (25.12.2026).
+  if (m < 300) w.status = FEHLT;                       // ohne Teiler zieht der Pull-down auf 0
+  else if (m < 1000 || m > 1900) w.status = MITTE_FALSCH;
+  // Rand des ADC oder abgeschnittene obere Halbwelle (der LM358 kommt bei 3,3 V nach oben nicht weit)
+  else if (lo < 100 || hi > 2900 || (w.minus_mv > 100 && w.plus_mv < 0.75f * w.minus_mv)) w.status = UEBERSTEUERT;
   else w.status = OK;
   return w;
 }
@@ -43,7 +45,7 @@ inline void text(const Wert &w, char *ziel, size_t groesse) {
   switch (w.status) {
     case FEHLT: snprintf(ziel, groesse, "nicht angeschlossen"); return;
     case ADC_FEHLER: snprintf(ziel, groesse, "ADC-Fehler"); return;
-    case MITTE_FALSCH: snprintf(ziel, groesse, "Mitte %.2f V statt 1,65", w.mitte_mv / 1000); break;
+    case MITTE_FALSCH: snprintf(ziel, groesse, "Mitte %.2f V, soll ca. 1,3", w.mitte_mv / 1000); break;
     case UEBERSTEUERT: snprintf(ziel, groesse, "%.0f mV, übersteuert", w.eff_mv); break;
     case OK: snprintf(ziel, groesse, "%.1f mV (ca. %.0f mA)", w.eff_mv, w.eff_mv / MV_JE_MA); break;
   }

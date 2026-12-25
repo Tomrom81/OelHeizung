@@ -1,6 +1,6 @@
-# Modulplan T10-Tisch q (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch r (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
-# Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.
+# Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.1.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
 # Gestrichelt = noch nicht gesteckt (Farben dort nur Vorschlag), sonst Aderfarben wie gesteckt.
 # Erzeugt oelofen-modulplan-t10-tisch.svg.
@@ -164,7 +164,7 @@ T(2622, 806, "durch das Loch von U6", 20)
 R(2600, 980, 270, 250, "#fffbeb", 3, "#b45309")
 T(2735, 962, "Mittelspannung für U6", 20, "middle", b=1)
 for y, s, n in ((1020, "R21 oben", ("3V3", "U1 3V3", "rot")), (1105, "Mitte", ("CurrentMeas_ADC", "U1 1", "braun")), (1190, "R22 unten", ("GND", "U1 G", "schwarz"))):
-    N(2600, y, *n, -1, 1)
+    N(2600, y, *n, -1)
     P(2600, y, s)
 T(2622, 1070, "↕ R21 10 kΩ", 21)
 T(2622, 1155, "↕ R22 10 kΩ", 21)
@@ -188,16 +188,16 @@ for i, s in enumerate(("Gleicher Netzname = miteinander verbunden.", "Grau daneb
                        "SPI_T_DISP_SCK und SPI_T_DISP_MOSI: am Display gebrückt,", "zum ESP32 geht je nur eine Ader.")):
     T(75, 287 + 45 * i, s, 23, b=i == 0)
 R(50, 600, 790, 410, "#fff7ed", 3, "#c2410c")
-T(75, 647, "Neu: R21, R22, U5 und Taster anschließen", 28, c="#9a3412", b=1)
+T(75, 647, "Neu: TC1, U5 und Taster anschließen", 28, c="#9a3412", b=1)
 for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.",
                        "3V3 und GND über die Schienen + und − verteilen.", "U4 und U5 sind um 180° gedreht gezeichnet.",
                        "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch q", 30, b=1)
-T(2015, 2293, "Neu: R21, R22 je 10 kΩ an Pin 1", 22, b=1)
-T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9", 22)
+T(2015, 2255, "Rev. T10-Tisch r", 30, b=1)
+T(2015, 2293, "Neu: R21, R22 gesteckt, Mitte 1,29 V", 22, b=1)
+T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9.1", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")
 

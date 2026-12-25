@@ -1,4 +1,4 @@
-# Oelofen Inbetriebnahme V0.9 (24.12.2026) - ESPHome
+# Oelofen Inbetriebnahme V0.9.1 (25.12.2026) - ESPHome
 # NUR AM TISCH, OHNE 230 V, X2 abgesteckt. Keine Steuerung, keine Schutzlogik.
 # Konzept: konzept-inbetriebnahme-sw.md, Pins: Testaufbau T10
 #
@@ -32,10 +32,10 @@ esphome:
   on_boot:
     priority: -100
     then:
-      - logger.log: { level: INFO, format: "START V0.9 (T10): alle Relais aus, Schritt 0" }
+      - logger.log: { level: INFO, format: "START V0.9.1 (T10): alle Relais aus, Schritt 0" }
       - lambda: |-
           strom::starten();
-          mess::vorbereiten("V0.9");
+          mess::vorbereiten("V0.9.1");
       - if:
           condition:
             lambda: "return !id(kal_ok);"
@@ -549,7 +549,7 @@ display:
       it.printf(8, 178, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
                 id(s1).state ? "EIN" : "-", id(s2).state ? "EIN" : "-", id(boot_taste).state ? "EIN" : "-");
       const unsigned t = millis() / 1000;
-      it.printf(8, 198, id(f_klein), weiss, "V0.9  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
+      it.printf(8, 198, id(f_klein), weiss, "V0.9.1  Laufzeit %02u:%02u:%02u", t / 3600, (t / 60) % 60, t % 60);
       static bool probe = upd::auf_probe();
       if (probe && t > 62) probe = upd::auf_probe();
       if (probe) {
