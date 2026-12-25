@@ -65,6 +65,6 @@ The mA value is only valid after adjusting the potentiometer on the module to 0.
 | Display, touch (2 px error, 83 ms response), relay control, no relay click on restart | Working on hardware with V0.5 |
 | Wi-Fi and update over Wi-Fi (V0.9) | Working on hardware |
 | MAX31855 U4 answers and reports the open thermocouple | Working on hardware |
-| V0.9.1: update over Wi-Fi, current transformer reacts to the test loop | Working on hardware, not adjusted yet |
-| V0.9.2, temperature values (since V0.6), CSV logging (V0.8) | Compiled, not yet tested on hardware |
+| V0.9.2: current transformer adjusted with the test loop (median 9.7 mV with test signal, 0.4 mV without), CSV logging | Working on hardware |
+| Temperature values (since V0.6) | Compiled, not yet tested on hardware |
 | 5V and 3V3 with all four relays on, relay contacts | Not yet measured |
