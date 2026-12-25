@@ -314,9 +314,9 @@
 <text x="735" y="1422" font-size="20" text-anchor="start" fill="#4b5563">U1 3V3</text>
 <circle cx="610" cy="1415" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="588" y="1423" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">Vin</text>
-<path d="M190 1230H310" stroke="#e3b505" stroke-width="8" stroke-dasharray="16 7"/>
+<path d="M190 1230H310" stroke="#d32f2f" stroke-width="8" stroke-dasharray="16 7"/>
 <text x="250.0" y="1219" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">TC1_P</text>
-<path d="M190 1350H310" stroke="#d32f2f" stroke-width="8" stroke-dasharray="16 7"/>
+<path d="M190 1350H310" stroke="#2338a8" stroke-width="8" stroke-dasharray="16 7"/>
 <text x="250.0" y="1339" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">TC1_N</text>
 <rect x="310" y="1195" width="85" height="190" rx="6" fill="#3f8a56" stroke="#1a1a1a" stroke-width="3"/>
 <text x="352" y="1242" font-size="34" text-anchor="middle" fill="#fff" font-weight="bold">+</text>
@@ -358,9 +358,9 @@
 <text x="735" y="1912" font-size="20" text-anchor="start" fill="#4b5563">U1 3V3</text>
 <circle cx="610" cy="1905" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="588" y="1913" font-size="23" text-anchor="end" fill="#1a1a1a" font-weight="bold">Vin</text>
-<path d="M190 1720H310" stroke="#e3b505" stroke-width="8" stroke-dasharray="16 7"/>
+<path d="M190 1720H310" stroke="#737985" stroke-width="8" stroke-dasharray="16 7"/>
 <text x="250.0" y="1709" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">TC2_P</text>
-<path d="M190 1840H310" stroke="#d32f2f" stroke-width="8" stroke-dasharray="16 7"/>
+<path d="M190 1840H310" stroke="#737985" stroke-width="8" stroke-dasharray="16 7"/>
 <text x="250.0" y="1829" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">TC2_N</text>
 <rect x="310" y="1685" width="85" height="190" rx="6" fill="#3f8a56" stroke="#1a1a1a" stroke-width="3"/>
 <text x="352" y="1732" font-size="34" text-anchor="middle" fill="#fff" font-weight="bold">+</text>
@@ -506,10 +506,10 @@
 <text x="75" y="832" font-size="23" text-anchor="start" fill="#1a1a1a">U4 und U5 sind um 180° gedreht gezeichnet.</text>
 <text x="75" y="877" font-size="23" text-anchor="start" fill="#1a1a1a">Maßgeblich ist der Aufdruck am Modul.</text>
 <text x="75" y="922" font-size="23" text-anchor="start" fill="#1a1a1a">Klemme + liegt beim Aufdruck „Yellow +“.</text>
-<text x="75" y="967" font-size="23" text-anchor="start" fill="#1a1a1a">TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.</text>
+<text x="75" y="967" font-size="23" text-anchor="start" fill="#1a1a1a">TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!</text>
 <rect x="1990" y="2210" width="680" height="250" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch n</text>
-<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: CS TC1 lila, CS TC2 gelb</text>
+<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch o</text>
+<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: Adern TC1 rot-weiß und blau-weiß</text>
 <text x="2015" y="2327" font-size="22" text-anchor="start" fill="#1a1a1a">Firmware: oelofen-inbetriebnahme.yaml V0.9</text>
 <text x="2015" y="2361" font-size="22" text-anchor="start" fill="#1a1a1a">BOOT wirkt weiterhin wie S1, RST = Neustart</text>
 <text x="2015" y="2425" font-size="20" text-anchor="start" fill="#555">Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –</text></svg>

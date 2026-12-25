@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch n (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch o (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -111,8 +111,8 @@ for u, tc, ort, y0, cs, gp, c in (("U4", "TC1", "Brennkorb", 1130, "SPI_TEMP_CS_
         if net:
             N(610, y, net, z, k, 1, 1)
         P(610, y, s, not net, 1)
-    G("gelb", 190, 310, y0 + 100, f"{tc}_P", 1)
-    G("rot", 190, 310, y0 + 220, f"{tc}_N", 1)
+    G("rot" if tc == "TC1" else "grau", 190, 310, y0 + 100, f"{tc}_P", 1)
+    G("blau" if tc == "TC1" else "grau", 190, 310, y0 + 220, f"{tc}_N", 1)
     R(310, y0 + 65, 85, 190, "#3f8a56")
     T(352, y0 + 112, "+", 34, "middle", "#fff", 1)
     T(352, y0 + 232, "−", 34, "middle", "#fff", 1)
@@ -183,11 +183,11 @@ T(75, 647, "Neu: U4, U5, U6 und Taster anschließen", 28, c="#9a3412", b=1)
 for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.",
                        "3V3 und GND über die Schienen + und − verteilen.", "U4 und U5 sind um 180° gedreht gezeichnet.",
                        "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
-                       "TC_P: gelb (US) oder grün. TC_N: rot (US) oder weiß.")):
+                       "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch n", 30, b=1)
-T(2015, 2293, "Neu: CS TC1 lila, CS TC2 gelb", 22, b=1)
+T(2015, 2255, "Rev. T10-Tisch o", 30, b=1)
+T(2015, 2293, "Neu: Adern TC1 rot-weiß und blau-weiß", 22, b=1)
 T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")

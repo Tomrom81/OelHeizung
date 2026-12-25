@@ -2,7 +2,7 @@
 
 ESP32-S3, display, relay module, two MAX31855, a current transformer and two push buttons, powered only through USB. No 230 V, relay contacts stay unconnected.
 
-- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch n (2026-12-25), German
+- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch o (2026-12-25), German
 - [`oelofen-modulplan-t10-tisch.py`](oelofen-modulplan-t10-tisch.py): generates the SVG, make changes there
 
 ## GPIO assignment
@@ -35,3 +35,4 @@ Net names are functional and replace the Rev. 0.1 names in [`netlist.csv`](../ne
 - U6: VCC on 3V3, so the output idles at about 1.65 V. Do not supply it from 5V.
 - The board's solder bridge "IN-OUT" is closed so that 5Vin supplies the relays from USB. Never connect USB and a second 5 V source at the same time.
 - U4, U5, U6, S1 and S2 are not wired yet, and only one thermocouple is available so far.
+- Available thermocouple: wires red/white and blue/white, not a standard color code. Probably red/white is positive. For type K, only the negative wire (Alumel) is magnetic; a falling reading while heating means reversed polarity.
