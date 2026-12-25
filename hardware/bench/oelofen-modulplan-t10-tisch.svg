@@ -221,11 +221,11 @@
 <text x="1776" y="1223" font-size="23" text-anchor="end" fill="#8f99a6">TX</text>
 <circle cx="1800" cy="1265" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="1273" font-size="23" text-anchor="end" fill="#8f99a6">RX</text>
-<path d="M1800 1315H1842" stroke="#4d7c0f" stroke-width="8" stroke-dasharray="16 7"/>
-<rect x="1842" y="1296" width="251" height="38" rx="6" fill="#4d7c0f" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M1800 1315H1842" stroke="#6d4527" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="1842" y="1296" width="251" height="38" rx="6" fill="#6d4527" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="1967.5" y="1323" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">CurrentMeas_ADC</text>
 <text x="2105" y="1322" font-size="20" text-anchor="start" fill="#4b5563">U6 OUT</text>
-<circle cx="1800" cy="1315" r="12" fill="#4d7c0f" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1315" r="12" fill="#6d4527" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="1323" font-size="23" text-anchor="end" fill="#fff" font-weight="bold">1</text>
 <circle cx="1800" cy="1365" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="1373" font-size="23" text-anchor="end" fill="#8f99a6">2</text>
@@ -425,8 +425,8 @@
 <text x="2475" y="287" font-size="20" text-anchor="end" fill="#4b5563">U1 3V3</text>
 <circle cx="2600" cy="280" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
 <text x="2622" y="288" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">VCC</text>
-<path d="M2600 330H2558" stroke="#4d7c0f" stroke-width="8" stroke-dasharray="16 7"/>
-<rect x="2307" y="311" width="251" height="38" rx="6" fill="#4d7c0f" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M2600 330H2558" stroke="#6d4527" stroke-width="8" stroke-dasharray="16 7"/>
+<rect x="2307" y="311" width="251" height="38" rx="6" fill="#6d4527" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="2432.5" y="338" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">CurrentMeas_ADC</text>
 <text x="2295" y="337" font-size="20" text-anchor="end" fill="#4b5563">U1 1</text>
 <circle cx="2600" cy="330" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
@@ -508,8 +508,8 @@
 <text x="75" y="922" font-size="23" text-anchor="start" fill="#1a1a1a">Klemme + liegt beim Aufdruck „Yellow +“.</text>
 <text x="75" y="967" font-size="23" text-anchor="start" fill="#1a1a1a">TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!</text>
 <rect x="1990" y="2210" width="680" height="250" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch o</text>
-<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: Adern TC1 rot-weiß und blau-weiß</text>
+<text x="2015" y="2255" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch p</text>
+<text x="2015" y="2293" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: CurrentMeas_ADC braun</text>
 <text x="2015" y="2327" font-size="22" text-anchor="start" fill="#1a1a1a">Firmware: oelofen-inbetriebnahme.yaml V0.9</text>
 <text x="2015" y="2361" font-size="22" text-anchor="start" fill="#1a1a1a">BOOT wirkt weiterhin wie S1, RST = Neustart</text>
 <text x="2015" y="2425" font-size="20" text-anchor="start" fill="#555">Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –</text></svg>

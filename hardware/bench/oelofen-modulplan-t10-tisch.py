@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch o (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch p (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -78,7 +78,7 @@ le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot
       11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila", 1), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
       19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4–U6, S1, S2", "schwarz")}
-ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6 OUT", "oliv", 1), 15: ("Relay_Spare", "U7 IN4", "blau")}
+ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6 OUT", "braun", 1), 15: ("Relay_Spare", "U7 IN4", "blau")}
 direkt = {6: ("Relay_Ignition", "weiss"), 7: ("Relay_Valve", "grau"), 8: ("Relay_Actuator", "violett")}
 for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
                            ("G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G", X + 400, 1, ri)):
@@ -143,7 +143,7 @@ T(2200, 2042, "nur mit dem Multimeter prüfen", 21)
 # U6 Stromwandler und Pruefschleife
 R(2600, 230, 270, 270, B)
 T(2735, 212, "U6 Stromwandler ZHT103", 20, "middle", b=1)
-for i, (s, net, z, k) in enumerate((("VCC", "3V3", "U1 3V3", "rot"), ("OUT", "CurrentMeas_ADC", "U1 1", "oliv"), ("GND", "GND", "U1 G", "schwarz"), ("GND (frei)", "", "", ""))):
+for i, (s, net, z, k) in enumerate((("VCC", "3V3", "U1 3V3", "rot"), ("OUT", "CurrentMeas_ADC", "U1 1", "braun"), ("GND", "GND", "U1 G", "schwarz"), ("GND (frei)", "", "", ""))):
     if net:
         N(2600, 280 + 50 * i, net, z, k, -1, 1)
     P(2600, 280 + 50 * i, s, not net)
@@ -186,8 +186,8 @@ for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V.
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch o", 30, b=1)
-T(2015, 2293, "Neu: Adern TC1 rot-weiß und blau-weiß", 22, b=1)
+T(2015, 2255, "Rev. T10-Tisch p", 30, b=1)
+T(2015, 2293, "Neu: CurrentMeas_ADC braun", 22, b=1)
 T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")
