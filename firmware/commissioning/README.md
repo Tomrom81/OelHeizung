@@ -55,11 +55,12 @@ There is deliberately no password: it would be readable in the published images.
 All relays switch off after 5 minutes without input and are off after every restart. Temperatures and current are displayed only and switch nothing.
 
 ## Adjusting the current transformer
-The mA value is only valid after adjusting the potentiometer on the module to 0.5 mV per mA. Test loop: GPIO 4 → 220 Ω → 10 turns through the core → GND. Switch the test signal on, measure the DC voltage U across the resistor and turn the potentiometer until the display shows U / 220 Ω × 10 (about 68 mA at 1.5 V). Accuracy is roughly ±10 %. The value is the transformer current, not proof of a spark.
+The mA value is only valid after adjusting the potentiometer on the module to 0.5 mV per mA. Test loop: GPIO 4 → 220 Ω → N turns (3 to 5) through the core → GND. Switch the test signal on, measure the DC voltage U across the resistor and turn the potentiometer until the display shows U / 220 Ω × N (about 34 mA at 1.5 V and 5 turns). Accuracy is roughly ±10 %. The value is the transformer current, not proof of a spark.
 
 ## Status
 | Item | Status |
 |---|---|
 | Display, touch (2 px error, 83 ms response), relay control, no relay click on restart | Working on hardware with V0.5 |
-| Temperature (since V0.6), current (V0.7), Wi-Fi and logging (V0.8), update over Wi-Fi (V0.9) | Compiled, not yet tested on hardware |
+| Wi-Fi and update over Wi-Fi (V0.9) | Working on hardware |
+| Temperature (since V0.6), current (V0.7), CSV logging (V0.8) | Compiled, not yet tested on hardware |
 | 5V and 3V3 with all four relays on, relay contacts | Not yet measured |
