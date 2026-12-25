@@ -2,7 +2,7 @@
 
 ESP32-S3, display, relay module, two MAX31855, a current transformer and two push buttons, powered with 5 V from a USB-C breakout board (U9). No 230 V, relay contacts stay unconnected.
 
-- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch x (2026-12-25), German
+- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch y (2026-12-25), German
 - [`oelofen-modulplan-t10-tisch.py`](oelofen-modulplan-t10-tisch.py): generates the SVG, make changes there
 
 ## GPIO assignment
@@ -31,6 +31,16 @@ Net names are functional and replace the Rev. 0.1 names in [`netlist.csv`](../ne
 | 40 | Relay_Valve | U7 IN2, K2 oil valve |
 | 41 | Relay_Ignition | U7 IN1, K1 ignition |
 | 48 | Relay_Spare | U7 IN4, K4 spare (also the RGB LED on this board) |
+
+Pins that are not assigned:
+
+| GPIO | Status | Reason |
+|---|---|---|
+| 35, 36, 37 | blocked | octal PSRAM of the N16R8 module |
+| 19, 20 | blocked | native USB (flashing and log) |
+| TX (43), RX (44) | blocked | UART0, connected to the board's USB serial converter |
+| 0, 3, 45, 46 | do not use | strapping pins, level is read at start; GPIO 0 is the BOOT button |
+| 5, 21, 38, 42, 47 | free | GPIO 5 is the only free one with ADC1 |
 
 - Relay inputs are active low. JD-VCC on 5V, VCC on 3V3, jumper JD-VCC/VCC removed.
 - MAX31855: Vin on 3V3. Pin 3V0 is an output and stays open.

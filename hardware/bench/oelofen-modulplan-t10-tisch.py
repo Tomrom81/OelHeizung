@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch x (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
+# Modulplan T10-Tisch y (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V1.0.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -89,6 +89,22 @@ le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
       19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U9 VBUS", "orange", 1), 21: ("GND", "U2, U4–U6, U9, S1, S2", "schwarz")}
 ri = {0: ("GND", "U7 GND", "schwarz"), 4: ("CO_Alive", "U10 LED grün", "oliv", 1), 3: ("CurrentMeas_ADC", "U6, R21, R22", "braun"), 15: ("Relay_Spare", "U7 IN4", "blau")}
+# Pinstatus: x = gesperrt (vom Board belegt), v = Vorsicht (Startpin), f = frei
+FREI, VORS = "#15803d", "#b45309"
+sperr = {"TX": ("x", "USB-Log"), "RX": ("x", "USB-Log"), "37": ("x", ""), "36": ("x", "  PSRAM"), "35": ("x", ""), "20": ("x", "USB D+"), "19": ("x", "USB D−"),
+         "0": ("v", "BOOT-Taste"), "45": ("v", "Startpin"), "3": ("v", "Startpin"), "46": ("v", "Startpin"),
+         "5": ("f", "frei"), "42": ("f", "frei"), "38": ("f", "frei"), "47": ("f", "frei"), "21": ("f", "frei")}
+
+
+def M(x, y, art):  # Zeichen fuer Pinstatus
+    f = {"x": RED, "v": VORS, "f": FREI}[art]
+    o.append(f'<circle cx="{x}" cy="{y}" r="13" fill="#fff" stroke="{f}" stroke-width="5"/>')
+    if art == "x":
+        o.append(f'<path d="M{x - 8} {y - 8}L{x + 8} {y + 8}M{x - 8} {y + 8}L{x + 8} {y - 8}" stroke="{f}" stroke-width="5"/>')
+    if art == "v":
+        T(x, y + 8, "!", 23, "middle", f, 1)
+
+
 direkt = {6: ("Relay_Ignition", "weiss"), 7: ("Relay_Valve", "grau"), 8: ("Relay_Actuator", "violett")}
 for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
                            ("G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G", X + 400, 1, ri)):
@@ -101,8 +117,15 @@ for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 1
         elif r > 0 and i in direkt:
             G(direkt[i][1], x, 2200, y, direkt[i][0])
             c = direkt[i][1]
-        o.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{CO[c] if c else "#4b5563"}" stroke="{K if c == "weiss" else "#fff"}" stroke-width="3"/>')
+        elif s == "15":
+            c = "pink"
+        if s in sperr:
+            M(x, y, sperr[s][0])
+            T(x + (22 + 18 * (s == "36")) * r, y + 7, sperr[s][1].strip(), 20, "start" if r > 0 else "end", {"x": RED, "v": VORS, "f": FREI}[sperr[s][0]], 1)
+        else:
+            o.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{CO[c] if c else "#4b5563"}" stroke="{K if c == "weiss" else "#fff"}" stroke-width="3"/>')
         T(x - 24 * r, y + 8, s, 23, "end" if r > 0 else "start", "#fff" if c else "#8f99a6", bool(c))
+o.append(f'<path d="M{X + 420} {E + 490}h10v120h-10" stroke="{RED}" stroke-width="4"/>')  # Klammer 37, 36, 35
 N(X, E + 50 * 7, "CO_Alarm", "U10 LED rot", "pink", -1, 1)
 R(X + 80, 2235, 80, 45, "#d1d5db")
 R(X + 240, 2235, 80, 45, "#d1d5db")
@@ -208,6 +231,14 @@ for y, s in ((2170, "nächster Schritt"), (2270, "alles aus")):
 T(330, 2362, "Je Taster zwei schräg gegenüberliegende Beine nehmen.", 21)
 T(330, 2392, "Kein Widerstand nötig.", 21)
 
+# Legende Pinstatus
+R(50, 2425, 950, 220)
+T(75, 2465, "Pins am ESP32", 26, b=1)
+for i, (a, s) in enumerate((("x", "Gesperrt: vom Board selbst belegt (Speicher, USB), nie anschließen"), ("v", "Vorsicht: Pegel beim Start entscheidend, nicht verwenden"),
+                            ("f", "Frei: für Erweiterungen verfügbar (5, 21, 38, 42, 47)"))):
+    M(92, 2505 + 48 * i, a)
+    T(120, 2513 + 48 * i, s, 22)
+
 # Hinweise
 R(50, 190, 790, 370, "#ecfdf5", 3, "#0f766e")
 T(75, 237, "So liest du den Plan", 28, c="#0f766e", b=1)
@@ -223,8 +254,8 @@ for i, s in enumerate(("Vorher stromlos machen.", "Vin und VCC an 3V3, nicht an 
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2380, 680, 250)
-T(2015, 2425, "Rev. T10-Tisch x", 30, b=1)
-T(2015, 2463, "Neu: U10 CO-Melder als Option, Pins 15 und 2", 22, b=1)
+T(2015, 2425, "Rev. T10-Tisch y", 30, b=1)
+T(2015, 2463, "Neu: gesperrte und freie Pins am ESP32 markiert", 22, b=1)
 T(2015, 2497, "Firmware: oelofen-inbetriebnahme.yaml V1.0", 22)
 T(2015, 2531, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2595, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")

@@ -115,7 +115,8 @@
 <text x="990" y="1322" font-size="20" text-anchor="end" fill="#4b5563">R20</text>
 <circle cx="1400" cy="1315" r="12" fill="#d32f2f" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1323" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">4</text>
-<circle cx="1400" cy="1365" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1400" cy="1365" r="13" fill="#fff" stroke="#15803d" stroke-width="5"/>
+<text x="1378" y="1372" font-size="20" text-anchor="end" fill="#15803d" font-weight="bold">frei</text>
 <text x="1424" y="1373" font-size="23" text-anchor="start" fill="#8f99a6">5</text>
 <path d="M1400 1415H1358" stroke="#0f8a8c" stroke-width="8" stroke-dasharray="16 7"/>
 <rect x="1197" y="1396" width="161" height="38" rx="6" fill="#0f8a8c" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
@@ -129,8 +130,8 @@
 <text x="1095" y="1472" font-size="20" text-anchor="end" fill="#4b5563">U5 CS</text>
 <circle cx="1400" cy="1465" r="12" fill="#e3b505" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1473" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">7</text>
-<circle cx="1400" cy="1515" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
-<text x="1424" y="1523" font-size="23" text-anchor="start" fill="#8f99a6">15</text>
+<circle cx="1400" cy="1515" r="12" fill="#db2777" stroke="#fff" stroke-width="3"/>
+<text x="1424" y="1523" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">15</text>
 <path d="M1400 1565H1358" stroke="#6d4527" stroke-width="8" stroke-dasharray="16 7"/>
 <rect x="1227" y="1546" width="131" height="38" rx="6" fill="#6d4527" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="1292.5" y="1573" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">BTN_ACK</text>
@@ -155,9 +156,13 @@
 <text x="1095" y="1722" font-size="20" text-anchor="end" fill="#4b5563">U4 CS</text>
 <circle cx="1400" cy="1715" r="12" fill="#6d28d9" stroke="#fff" stroke-width="3"/>
 <text x="1424" y="1723" font-size="23" text-anchor="start" fill="#fff" font-weight="bold">8</text>
-<circle cx="1400" cy="1765" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1400" cy="1765" r="13" fill="#fff" stroke="#b45309" stroke-width="5"/>
+<text x="1400" y="1773" font-size="23" text-anchor="middle" fill="#b45309" font-weight="bold">!</text>
+<text x="1378" y="1772" font-size="20" text-anchor="end" fill="#b45309" font-weight="bold">Startpin</text>
 <text x="1424" y="1773" font-size="23" text-anchor="start" fill="#8f99a6">3</text>
-<circle cx="1400" cy="1815" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1400" cy="1815" r="13" fill="#fff" stroke="#b45309" stroke-width="5"/>
+<text x="1400" y="1823" font-size="23" text-anchor="middle" fill="#b45309" font-weight="bold">!</text>
+<text x="1378" y="1822" font-size="20" text-anchor="end" fill="#b45309" font-weight="bold">Startpin</text>
 <text x="1424" y="1823" font-size="23" text-anchor="start" fill="#8f99a6">46</text>
 <path d="M1400 1865H1358" stroke="#6d4527" stroke-width="8"/>
 <rect x="1047" y="1846" width="311" height="38" rx="6" fill="#6d4527" stroke="#6d4527" stroke-width="3"/>
@@ -213,9 +218,13 @@
 <text x="1925" y="1172" font-size="20" text-anchor="start" fill="#4b5563">U7 GND</text>
 <circle cx="1800" cy="1165" r="12" fill="#111827" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="1173" font-size="23" text-anchor="end" fill="#fff" font-weight="bold">G</text>
-<circle cx="1800" cy="1215" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1215" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M1792 1207L1808 1223M1792 1223L1808 1207" stroke="#b91c1c" stroke-width="5"/>
+<text x="1822" y="1222" font-size="20" text-anchor="start" fill="#b91c1c" font-weight="bold">USB-Log</text>
 <text x="1776" y="1223" font-size="23" text-anchor="end" fill="#8f99a6">TX</text>
-<circle cx="1800" cy="1265" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1265" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M1792 1257L1808 1273M1792 1273L1808 1257" stroke="#b91c1c" stroke-width="5"/>
+<text x="1822" y="1272" font-size="20" text-anchor="start" fill="#b91c1c" font-weight="bold">USB-Log</text>
 <text x="1776" y="1273" font-size="23" text-anchor="end" fill="#8f99a6">RX</text>
 <path d="M1800 1315H1842" stroke="#6d4527" stroke-width="8"/>
 <rect x="1842" y="1296" width="251" height="38" rx="6" fill="#6d4527" stroke="#6d4527" stroke-width="3"/>
@@ -229,7 +238,8 @@
 <text x="2000" y="1372" font-size="20" text-anchor="start" fill="#4b5563">U10 LED grün</text>
 <circle cx="1800" cy="1365" r="12" fill="#4d7c0f" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="1373" font-size="23" text-anchor="end" fill="#fff" font-weight="bold">2</text>
-<circle cx="1800" cy="1415" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1415" r="13" fill="#fff" stroke="#15803d" stroke-width="5"/>
+<text x="1822" y="1422" font-size="20" text-anchor="start" fill="#15803d" font-weight="bold">frei</text>
 <text x="1776" y="1423" font-size="23" text-anchor="end" fill="#8f99a6">42</text>
 <path d="M1800 1465H2200" stroke="#4b5563" stroke-width="11"/><path d="M1800 1465H2200" stroke="#fff" stroke-width="6"/>
 <text x="2000.0" y="1454" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">Relay_Ignition</text>
@@ -243,17 +253,28 @@
 <text x="2000.0" y="1554" font-size="20" text-anchor="middle" fill="#1a1a1a" font-weight="bold">Relay_Actuator</text>
 <circle cx="1800" cy="1565" r="12" fill="#8e4a9e" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="1573" font-size="23" text-anchor="end" fill="#fff" font-weight="bold">39</text>
-<circle cx="1800" cy="1615" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1615" r="13" fill="#fff" stroke="#15803d" stroke-width="5"/>
+<text x="1822" y="1622" font-size="20" text-anchor="start" fill="#15803d" font-weight="bold">frei</text>
 <text x="1776" y="1623" font-size="23" text-anchor="end" fill="#8f99a6">38</text>
-<circle cx="1800" cy="1665" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1665" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M1792 1657L1808 1673M1792 1673L1808 1657" stroke="#b91c1c" stroke-width="5"/>
+<text x="1822" y="1672" font-size="20" text-anchor="start" fill="#b91c1c" font-weight="bold"></text>
 <text x="1776" y="1673" font-size="23" text-anchor="end" fill="#8f99a6">37</text>
-<circle cx="1800" cy="1715" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1715" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M1792 1707L1808 1723M1792 1723L1808 1707" stroke="#b91c1c" stroke-width="5"/>
+<text x="1840" y="1722" font-size="20" text-anchor="start" fill="#b91c1c" font-weight="bold">PSRAM</text>
 <text x="1776" y="1723" font-size="23" text-anchor="end" fill="#8f99a6">36</text>
-<circle cx="1800" cy="1765" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1765" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M1792 1757L1808 1773M1792 1773L1808 1757" stroke="#b91c1c" stroke-width="5"/>
+<text x="1822" y="1772" font-size="20" text-anchor="start" fill="#b91c1c" font-weight="bold"></text>
 <text x="1776" y="1773" font-size="23" text-anchor="end" fill="#8f99a6">35</text>
-<circle cx="1800" cy="1815" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1815" r="13" fill="#fff" stroke="#b45309" stroke-width="5"/>
+<text x="1800" y="1823" font-size="23" text-anchor="middle" fill="#b45309" font-weight="bold">!</text>
+<text x="1822" y="1822" font-size="20" text-anchor="start" fill="#b45309" font-weight="bold">BOOT-Taste</text>
 <text x="1776" y="1823" font-size="23" text-anchor="end" fill="#8f99a6">0</text>
-<circle cx="1800" cy="1865" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1865" r="13" fill="#fff" stroke="#b45309" stroke-width="5"/>
+<text x="1800" y="1873" font-size="23" text-anchor="middle" fill="#b45309" font-weight="bold">!</text>
+<text x="1822" y="1872" font-size="20" text-anchor="start" fill="#b45309" font-weight="bold">Startpin</text>
 <text x="1776" y="1873" font-size="23" text-anchor="end" fill="#8f99a6">45</text>
 <path d="M1800 1915H1842" stroke="#2338a8" stroke-width="8"/>
 <rect x="1842" y="1896" width="191" height="38" rx="6" fill="#2338a8" stroke="#2338a8" stroke-width="3"/>
@@ -261,18 +282,25 @@
 <text x="2045" y="1922" font-size="20" text-anchor="start" fill="#4b5563">U7 IN4</text>
 <circle cx="1800" cy="1915" r="12" fill="#2338a8" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="1923" font-size="23" text-anchor="end" fill="#fff" font-weight="bold">48</text>
-<circle cx="1800" cy="1965" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="1965" r="13" fill="#fff" stroke="#15803d" stroke-width="5"/>
+<text x="1822" y="1972" font-size="20" text-anchor="start" fill="#15803d" font-weight="bold">frei</text>
 <text x="1776" y="1973" font-size="23" text-anchor="end" fill="#8f99a6">47</text>
-<circle cx="1800" cy="2015" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="2015" r="13" fill="#fff" stroke="#15803d" stroke-width="5"/>
+<text x="1822" y="2022" font-size="20" text-anchor="start" fill="#15803d" font-weight="bold">frei</text>
 <text x="1776" y="2023" font-size="23" text-anchor="end" fill="#8f99a6">21</text>
-<circle cx="1800" cy="2065" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="2065" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M1792 2057L1808 2073M1792 2073L1808 2057" stroke="#b91c1c" stroke-width="5"/>
+<text x="1822" y="2072" font-size="20" text-anchor="start" fill="#b91c1c" font-weight="bold">USB D+</text>
 <text x="1776" y="2073" font-size="23" text-anchor="end" fill="#8f99a6">20</text>
-<circle cx="1800" cy="2115" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
+<circle cx="1800" cy="2115" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M1792 2107L1808 2123M1792 2123L1808 2107" stroke="#b91c1c" stroke-width="5"/>
+<text x="1822" y="2122" font-size="20" text-anchor="start" fill="#b91c1c" font-weight="bold">USB D−</text>
 <text x="1776" y="2123" font-size="23" text-anchor="end" fill="#8f99a6">19</text>
 <circle cx="1800" cy="2165" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="2173" font-size="23" text-anchor="end" fill="#8f99a6">G</text>
 <circle cx="1800" cy="2215" r="12" fill="#4b5563" stroke="#fff" stroke-width="3"/>
 <text x="1776" y="2223" font-size="23" text-anchor="end" fill="#8f99a6">G</text>
+<path d="M1820 1655h10v120h-10" stroke="#b91c1c" stroke-width="4"/>
 <path d="M1400 1515H1358" stroke="#db2777" stroke-width="8" stroke-dasharray="16 7"/>
 <rect x="1212" y="1496" width="146" height="38" rx="6" fill="#db2777" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>
 <text x="1285.0" y="1523" font-size="22" text-anchor="middle" fill="#fff" font-weight="bold">CO_Alarm</text>
@@ -554,6 +582,16 @@
 <text x="350" y="2278" font-size="21" text-anchor="start" fill="#1a1a1a">alles aus</text>
 <text x="330" y="2362" font-size="21" text-anchor="start" fill="#1a1a1a">Je Taster zwei schräg gegenüberliegende Beine nehmen.</text>
 <text x="330" y="2392" font-size="21" text-anchor="start" fill="#1a1a1a">Kein Widerstand nötig.</text>
+<rect x="50" y="2425" width="950" height="220" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+<text x="75" y="2465" font-size="26" text-anchor="start" fill="#1a1a1a" font-weight="bold">Pins am ESP32</text>
+<circle cx="92" cy="2505" r="13" fill="#fff" stroke="#b91c1c" stroke-width="5"/>
+<path d="M84 2497L100 2513M84 2513L100 2497" stroke="#b91c1c" stroke-width="5"/>
+<text x="120" y="2513" font-size="22" text-anchor="start" fill="#1a1a1a">Gesperrt: vom Board selbst belegt (Speicher, USB), nie anschließen</text>
+<circle cx="92" cy="2553" r="13" fill="#fff" stroke="#b45309" stroke-width="5"/>
+<text x="92" y="2561" font-size="23" text-anchor="middle" fill="#b45309" font-weight="bold">!</text>
+<text x="120" y="2561" font-size="22" text-anchor="start" fill="#1a1a1a">Vorsicht: Pegel beim Start entscheidend, nicht verwenden</text>
+<circle cx="92" cy="2601" r="13" fill="#fff" stroke="#15803d" stroke-width="5"/>
+<text x="120" y="2609" font-size="22" text-anchor="start" fill="#1a1a1a">Frei: für Erweiterungen verfügbar (5, 21, 38, 42, 47)</text>
 <rect x="50" y="190" width="790" height="370" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="3"/>
 <text x="75" y="237" font-size="28" text-anchor="start" fill="#0f766e" font-weight="bold">So liest du den Plan</text>
 <text x="75" y="287" font-size="23" text-anchor="start" fill="#1a1a1a" font-weight="bold">Gleicher Netzname = miteinander verbunden.</text>
@@ -572,8 +610,8 @@
 <text x="75" y="922" font-size="23" text-anchor="start" fill="#1a1a1a">Klemme + liegt beim Aufdruck „Yellow +“.</text>
 <text x="75" y="967" font-size="23" text-anchor="start" fill="#1a1a1a">TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!</text>
 <rect x="1990" y="2380" width="680" height="250" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-<text x="2015" y="2425" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch x</text>
-<text x="2015" y="2463" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: U10 CO-Melder als Option, Pins 15 und 2</text>
+<text x="2015" y="2425" font-size="30" text-anchor="start" fill="#1a1a1a" font-weight="bold">Rev. T10-Tisch y</text>
+<text x="2015" y="2463" font-size="22" text-anchor="start" fill="#1a1a1a" font-weight="bold">Neu: gesperrte und freie Pins am ESP32 markiert</text>
 <text x="2015" y="2497" font-size="22" text-anchor="start" fill="#1a1a1a">Firmware: oelofen-inbetriebnahme.yaml V1.0</text>
 <text x="2015" y="2531" font-size="22" text-anchor="start" fill="#1a1a1a">BOOT wirkt weiterhin wie S1, RST = Neustart</text>
 <text x="2015" y="2595" font-size="20" text-anchor="start" fill="#555">Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –</text></svg>
