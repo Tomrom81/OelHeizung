@@ -2,7 +2,7 @@
 
 ESP32-S3, display, relay module, two MAX31855, a current transformer and two push buttons, powered with 5 V from a USB-C breakout board (U9). No 230 V, relay contacts stay unconnected.
 
-- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch t (2026-12-25), German
+- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch u (2026-12-25), German
 - [`oelofen-modulplan-t10-tisch.py`](oelofen-modulplan-t10-tisch.py): generates the SVG, make changes there
 
 ## GPIO assignment
@@ -22,7 +22,7 @@ Net names are functional and replace the Rev. 0.1 names in [`netlist.csv`](../ne
 | 12 | SPI_T_DISP_SCK | U2 SCK and T_CLK (bridged at the display) |
 | 13 | SPI_T_DISP_MISO | U2 T_OUT |
 | 14 | SPI_T_DISP_CS_TOUCH | U2 T_CS |
-| 15 | TP_IRQ | U2 T_IRQ (wired, not used since V0.4) |
+| 15 | free | TP_IRQ dropped, the touch controller is polled since V0.4 |
 | 16 | BTN_ACK | S2 to GND, all off (internal pull-up) |
 | 17 | SPI_TEMP_SCK | U4 and U5 CLK |
 | 18 | SPI_TEMP_MISO | U4 and U5 DO |
