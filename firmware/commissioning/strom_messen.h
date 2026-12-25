@@ -16,7 +16,7 @@ enum Status { FEHLT, OK, MITTE_FALSCH, UEBERSTEUERT, ADC_FEHLER };
 
 struct Wert {
   Status status = FEHLT;
-  float mitte_mv = 0, eff_mv = 0, plus_mv = 0, minus_mv = 0;
+  float mitte_mv = 0, eff_mv = 0, roh_mv = 0, plus_mv = 0, minus_mv = 0;  // eff: nur Netzanteil, roh: alles
 };
 
 // n Werte in mV (schon ueber je 8 Abtastwerte gemittelt), Fenster = ganze 50-Hz-Perioden
@@ -28,7 +28,16 @@ inline Wert auswerten(const float *v, int n) {
   const double m = s / n;
   for (int i = 0; i < n; i++) q += (v[i] - m) * (v[i] - m);
   w.mitte_mv = m;
-  w.eff_mv = std::sqrt(q / n);
+  w.roh_mv = std::sqrt(q / n);
+  // Nur 50 Hz und die Oberwellen 100, 150, 250, 350 Hz zaehlen. Stoerungen (z. B. WLAN ueber 3V3) fallen weg.
+  double netz = 0;
+  for (int k : {1, 2, 3, 5, 7}) {
+    const double schritt = 2 * 3.14159265358979 * k * 50 * 8 / 10000;  // je Wert, 1250 Werte/s
+    double re = 0, im = 0;
+    for (int i = 0; i < n; i++) { re += (v[i] - m) * std::cos(schritt * i); im += (v[i] - m) * std::sin(schritt * i); }
+    netz += 2 * (re * re + im * im) / ((double) n * n);
+  }
+  w.eff_mv = std::sqrt(netz);
   w.plus_mv = hi - m;
   w.minus_mv = m - lo;
   // OUT liefert nur Wechselspannung, die Mitte kommt von R21/R22 (2 x 10 kOhm) an GPIO 1.
@@ -41,12 +50,32 @@ inline Wert auswerten(const float *v, int n) {
   return w;
 }
 
+// Median der letzten 5 Fenster (1 s), damit einzelne Ausreisser nicht durchschlagen
+class Ruhe {
+ public:
+  float dazu(const Wert &w) {
+    if (w.status != OK) { n_ = 0; return w.eff_mv; }
+    werte_[pos_] = w.eff_mv;
+    pos_ = (pos_ + 1) % 5;
+    if (n_ < 5) n_++;
+    float s[5];
+    for (int i = 0; i < n_; i++) s[i] = werte_[(pos_ + 4 - i) % 5];
+    std::sort(s, s + n_);
+    return n_ % 2 ? s[n_ / 2] : (s[n_ / 2 - 1] + s[n_ / 2]) / 2;
+  }
+
+ protected:
+  float werte_[5] = {};
+  int pos_ = 0;
+  int n_ = 0;
+};
+
 inline void text(const Wert &w, char *ziel, size_t groesse) {
   switch (w.status) {
     case FEHLT: snprintf(ziel, groesse, "nicht angeschlossen"); return;
     case ADC_FEHLER: snprintf(ziel, groesse, "ADC-Fehler"); return;
     case MITTE_FALSCH: snprintf(ziel, groesse, "Mitte %.2f V, soll ca. 1,3", w.mitte_mv / 1000); break;
-    case UEBERSTEUERT: snprintf(ziel, groesse, "%.0f mV, übersteuert", w.eff_mv); break;
+    case UEBERSTEUERT: snprintf(ziel, groesse, "%.0f mV, übersteuert", w.roh_mv); break;
     case OK: snprintf(ziel, groesse, "%.1f mV (ca. %.0f mA)", w.eff_mv, w.eff_mv / MV_JE_MA); break;
   }
   for (char *p = ziel; *p; p++) if (*p == '.' && p[1] >= '0' && p[1] <= '9') *p = ',';
@@ -110,6 +139,7 @@ inline bool vorbereiten(adc_continuous_handle_t *adc, adc_cali_handle_t *kal) {
 inline void task(void *) {
   static uint8_t puffer[1024];
   static float fenster[FENSTER];
+  static Ruhe ruhe;
   adc_continuous_handle_t adc = nullptr;
   adc_cali_handle_t kal = nullptr;
   Wert fehler;
@@ -146,7 +176,9 @@ inline void task(void *) {
       teil = 0;
       summe = 0;
       if (n == FENSTER) {
-        melden(auswerten(fenster, n));
+        Wert w = auswerten(fenster, n);
+        w.eff_mv = ruhe.dazu(w);
+        melden(w);
         n = 0;
       }
     }
