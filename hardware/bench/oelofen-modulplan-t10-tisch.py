@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch s (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
+# Modulplan T10-Tisch t (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.2.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -58,7 +58,7 @@ T(X + 350, 212, "U2 Display 2,8&quot;, ILI9341 + Touch, von vorne", 24, "middle"
 R(X + 250, 270, 390, 670, "#1f2937")
 T(X + 445, 610, "Bildschirm", 28, "middle", "#fff")
 for i, (s, net, z, c) in enumerate((("VCC", "3V3", "U1 3V3", "rot"), ("GND", "GND", "U1 G", "schwarz"), ("CS", "SPI_T_DISP_CS_LCD", "U1 10", "violett"),
-                                    ("RESET", "EN", "U1 RST", "orange"), ("D/C", "LCD_DC", "U1 9", "braun"),
+                                    ("RESET", "RESET_N", "U1 RST", "orange"), ("D/C", "SPI_T_DISP_DC", "U1 9", "braun"),
                                     ("SDI (MOSI)", "SPI_T_DISP_MOSI", "Brücke zu T_DIN", "blau"), ("SCK", "SPI_T_DISP_SCK", "Brücke zu T_CLK", "gelb"),
                                     ("LED", "3V3", "U1 3V3", "rot"), ("SDO (frei)", "", "", ""), ("T_CLK", "SPI_T_DISP_SCK", "U1 12", "gelb"),
                                     ("T_CS", "SPI_T_DISP_CS_TOUCH", "U1 14", "grau"), ("T_DIN", "SPI_T_DISP_MOSI", "U1 11", "blau"),
@@ -73,9 +73,9 @@ R(X, 1120, 400, 1145, "#20262e")
 for y, s, z, b in ((1590, "U1", 38, 1), (1632, "ESP32-S3", 28, 1), (1666, "DevKitC-1", 24, 0), (1696, "N16R8", 24, 0)):
     T(X + 200, y, s, z, "middle", "#fff", b)
 T(X + 200, 1152, "Antenne", 20, "middle", "#cbd5e1")
-le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("CurrentMeas_Test_50_Hz", "R20", "rot"), 5: ("BTN_START", "S1", "tuerkis", 1), 8: ("BTN_ACK", "S2", "braun", 1), 6: ("SPI_TEMP_CS_TC2", "U5 CS", "gelb", 1),
+le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("RESET_N", "U2 RESET", "orange"), 3: ("CurrentMeas_Test_50_Hz", "R20", "rot"), 5: ("BTN_START", "S1", "tuerkis", 1), 8: ("BTN_ACK", "S2", "braun", 1), 6: ("SPI_TEMP_CS_TC2", "U5 CS", "gelb", 1),
       7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI_TEMP_SCK", "U4, U5 CLK", "gruen"), 10: ("SPI_TEMP_MISO", "U4, U5 DO", "blau"),
-      11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila"), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
+      11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila"), 14: ("SPI_T_DISP_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
       19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U9 VBUS", "orange", 1), 21: ("GND", "U2, U4–U6, U9, S1, S2", "schwarz")}
 ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6, R21, R22", "braun"), 15: ("Relay_Spare", "U7 IN4", "blau")}
@@ -201,8 +201,8 @@ for i, s in enumerate(("Vorher stromlos machen.", "Vin und VCC an 3V3, nicht an 
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch s", 30, b=1)
-T(2015, 2293, "Neu: U9 versorgt 5Vin und JD-VCC", 22, b=1)
+T(2015, 2255, "Rev. T10-Tisch t", 30, b=1)
+T(2015, 2293, "Neu: Netze RESET_N und SPI_T_DISP_DC", 22, b=1)
 T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9.2", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")

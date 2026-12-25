@@ -2,7 +2,7 @@
 
 ESP32-S3, display, relay module, two MAX31855, a current transformer and two push buttons, powered with 5 V from a USB-C breakout board (U9). No 230 V, relay contacts stay unconnected.
 
-- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch s (2026-12-25), German
+- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch t (2026-12-25), German
 - [`oelofen-modulplan-t10-tisch.py`](oelofen-modulplan-t10-tisch.py): generates the SVG, make changes there
 
 ## GPIO assignment
@@ -15,7 +15,8 @@ Net names are functional and replace the Rev. 0.1 names in [`netlist.csv`](../ne
 | 6 | BTN_START | S1 to GND, next test step (internal pull-up) |
 | 7 | SPI_TEMP_CS_TC2 | U5 MAX31855, flue |
 | 8 | SPI_TEMP_CS_TC1 | U4 MAX31855, burner pot |
-| 9 | LCD_DC | U2 D/C |
+| RST | RESET_N | U2 RESET, shared with the ESP32 reset (EN on the chip) |
+| 9 | SPI_T_DISP_DC | U2 D/C |
 | 10 | SPI_T_DISP_CS_LCD | U2 CS |
 | 11 | SPI_T_DISP_MOSI | U2 SDI and T_DIN (bridged at the display) |
 | 12 | SPI_T_DISP_SCK | U2 SCK and T_CLK (bridged at the display) |
