@@ -1,6 +1,6 @@
-# Modulplan T10-Tisch r (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch s (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. 5 V kommen von U9 (USB-C-Breakout), USB am ESP32 bleibt abgesteckt.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
-# Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.1.
+# Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.2.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
 # Gestrichelt = noch nicht gesteckt (Farben dort nur Vorschlag), sonst Aderfarben wie gesteckt.
 # Erzeugt oelofen-modulplan-t10-tisch.svg.
@@ -49,7 +49,7 @@ def P(x, y, s, off=0, links=0):
 
 R(20, 20, 2880, 2480, "#fff", 4)
 T(60, 85, "Modulplan T10-Tisch: ESP32, Display, Relais, 2 × Temperatur, Strom, Taster", 40, b=1)
-T(60, 128, "Versorgung nur über USB am ESP32. Keine 230 V, Relaiskontakte bleiben frei.", 25, c=RED, b=1)
+T(60, 128, "Versorgung nur über U9. Nie USB am ESP32 und U9 gleichzeitig! Keine 230 V, Relaiskontakte bleiben frei.", 25, c=RED, b=1)
 
 # U2 Display, Stiftleiste links
 X, Y = 1400, 280
@@ -77,7 +77,7 @@ le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot
       7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI_TEMP_SCK", "U4, U5 CLK", "gruen"), 10: ("SPI_TEMP_MISO", "U4, U5 DO", "blau"),
       11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila"), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
-      19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4–U6, S1, S2", "schwarz")}
+      19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U9 VBUS", "orange", 1), 21: ("GND", "U2, U4–U6, U9, S1, S2", "schwarz")}
 ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6, R21, R22", "braun"), 15: ("Relay_Spare", "U7 IN4", "blau")}
 direkt = {6: ("Relay_Ignition", "weiss"), 7: ("Relay_Valve", "grau"), 8: ("Relay_Actuator", "violett")}
 for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
@@ -95,11 +95,17 @@ for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 1
         T(x - 24 * r, y + 8, s, 23, "end" if r > 0 else "start", "#fff" if c else "#8f99a6", bool(c))
 R(X + 80, 2235, 80, 45, "#d1d5db")
 R(X + 240, 2235, 80, 45, "#d1d5db")
-o.append(f'<path d="M{X + 120} 2280V2360" stroke="{CO["usb"]}" stroke-width="8"/>')
-T(X + 140, 2330, "USB", 20, b=1)
-R(X - 20, 2360, 440, 100, "#ecfdf5")
-T(X + 200, 2402, "X12 USB-C, einzige Versorgung", 24, "middle", b=1)
-T(X + 200, 2436, "linke Buchse „USB“, auch für das Log", 21, "middle")
+T(X + 200, 2306, "✕ USB hier nicht anstecken", 22, "middle", RED, 1)
+
+# U9 USB-C-Breakout: einzige 5-V-Quelle, zwei getrennte Adern ab VBUS
+R(X, 2350, 440, 110, "#ecfdf5")
+T(X + 220, 2340, "U9 USB-C-Breakout, 5 V", 24, "middle", b=1)
+N(X, 2382, "5V", "U1 5Vin und U7 JD-VCC", "orange", -1, 1)
+P(X, 2382, "VBUS")
+N(X, 2430, "GND", "U1 G", "schwarz", -1, 1)
+P(X, 2430, "GND")
+T(X + 425, 2390, "zwei getrennte Adern", 20, "end")
+T(X + 425, 2438, "übrige Stifte frei", 20, "end")
 
 # U4, U5 MAX31855: um 180 Grad gedreht, Stifte rechts, Klemme links
 for u, tc, ort, y0, cs, gp, c in (("U4", "TC1", "Brennkorb", 1130, "SPI_TEMP_CS_TC1", 8, "lila"), ("U5", "TC2", "Rauchrohr", 1620, "SPI_TEMP_CS_TC2", 7, "gelb")):
@@ -126,9 +132,9 @@ for u, tc, ort, y0, cs, gp, c in (("U4", "TC1", "Brennkorb", 1130, "SPI_TEMP_CS_
 R(2200, 1355, 470, 620, B)
 T(2435, 1337, "U7 Elegoo 4-Kanal-Relais", 24, "middle", b=1)
 for y, s, n in ((1415, "GND", ("GND", "U1 G", "schwarz")), (1465, "IN1", 0), (1515, "IN2", 0), (1565, "IN3", 0), (1665, "IN4", ("Relay_Spare", "U1 48", "blau")),
-                (1740, "VCC", ("3V3", "U1 3V3", "rot")), (1850, "JD-VCC", ("5V", "U1 5Vin", "orange"))):
+                (1740, "VCC", ("3V3", "U1 3V3", "rot")), (1850, "JD-VCC", ("5V", "U9 VBUS", "orange", -1, 1))):
     if n:
-        N(2200, y, *n, -1)
+        N(2200, y, *(n if len(n) > 3 else (*n, -1)))
     P(2200, y, s)
 T(2220, 1905, "Steckbrücke JD-VCC/VCC", 20, c=RED, b=1)
 T(2220, 1933, "bleibt abgezogen!", 20, c=RED, b=1)
@@ -188,16 +194,16 @@ for i, s in enumerate(("Gleicher Netzname = miteinander verbunden.", "Grau daneb
                        "SPI_T_DISP_SCK und SPI_T_DISP_MOSI: am Display gebrückt,", "zum ESP32 geht je nur eine Ader.")):
     T(75, 287 + 45 * i, s, 23, b=i == 0)
 R(50, 600, 790, 410, "#fff7ed", 3, "#c2410c")
-T(75, 647, "Neu: TC1, U5 und Taster anschließen", 28, c="#9a3412", b=1)
-for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.",
+T(75, 647, "Neu: U9, TC1, U5 und Taster anschließen", 28, c="#9a3412", b=1)
+for i, s in enumerate(("Vorher stromlos machen.", "Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.",
                        "3V3 und GND über die Schienen + und − verteilen.", "U4 und U5 sind um 180° gedreht gezeichnet.",
                        "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch r", 30, b=1)
-T(2015, 2293, "Neu: R21, R22 gesteckt, Mitte 1,29 V", 22, b=1)
-T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9.1", 22)
+T(2015, 2255, "Rev. T10-Tisch s", 30, b=1)
+T(2015, 2293, "Neu: U9 versorgt 5Vin und JD-VCC", 22, b=1)
+T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9.2", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")
 
