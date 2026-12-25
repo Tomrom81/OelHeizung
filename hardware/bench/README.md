@@ -2,7 +2,7 @@
 
 ESP32-S3, display, relay module, two MAX31855, a current transformer and two push buttons, powered only through USB. No 230 V, relay contacts stay unconnected.
 
-- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch p (2026-12-25), German
+- [`oelofen-modulplan-t10-tisch.svg`](oelofen-modulplan-t10-tisch.svg): module plan with net labels, revision T10-Tisch q (2026-12-25), German
 - [`oelofen-modulplan-t10-tisch.py`](oelofen-modulplan-t10-tisch.py): generates the SVG, make changes there
 
 ## GPIO assignment
@@ -10,7 +10,7 @@ Net names are functional and replace the Rev. 0.1 names in [`netlist.csv`](../ne
 
 | GPIO | Net | Connection |
 |---|---|---|
-| 1 | CurrentMeas_ADC | U6 OUT, ZHT103 current transformer with LM358 |
+| 1 | CurrentMeas_ADC | U6 OUT, ZHT103 current transformer with LM358, biased by R21/R22 |
 | 4 | CurrentMeas_Test_50_Hz | Test loop: 220 Ω and 3 to 5 turns through U6, bench only |
 | 6 | BTN_START | S1 to GND, next test step (internal pull-up) |
 | 7 | SPI_TEMP_CS_TC2 | U5 MAX31855, flue |
@@ -32,7 +32,7 @@ Net names are functional and replace the Rev. 0.1 names in [`netlist.csv`](../ne
 
 - Relay inputs are active low. JD-VCC on 5V, VCC on 3V3, jumper JD-VCC/VCC removed.
 - MAX31855: Vin on 3V3. Pin 3V0 is an output and stays open.
-- U6: VCC on 3V3, so the output idles at about 1.65 V. Do not supply it from 5V.
+- U6: VCC on 3V3, do not supply it from 5V. Measured on 2026-12-25: OUT has no stable DC level, 23 mV AC with the test signal and 0 mV without. Proposed bias, not built yet: R21 10 kΩ from GPIO 1 to 3V3 and R22 10 kΩ from GPIO 1 to GND.
 - The board's solder bridge "IN-OUT" is closed so that 5Vin supplies the relays from USB. Never connect USB and a second 5 V source at the same time.
-- U4, U5, U6, S1 and S2 are not wired yet, and only one thermocouple is available so far.
+- U4, U6 and the test loop are wired. U5, S1, S2, R21 and R22 are not, and only one thermocouple is available so far.
 - Available thermocouple: wires red/white and blue/white, not a standard color code. Probably red/white is positive. For type K, only the negative wire (Alumel) is magnetic; a falling reading while heating means reversed polarity.

@@ -1,4 +1,4 @@
-# Modulplan T10-Tisch p (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
+# Modulplan T10-Tisch q (25.12.2026): ESP32, Display, Relais, zwei MAX31855, Stromwandler U6 mit Spannungsteiler R21/R22 und Taster S1, S2. Alles aus dem ESP32 versorgt, auch 5 V.
 # Verbindungen ueber Netznamen statt langer Leitungen, nur gerade Strecken sind durchgezeichnet.
 # Netznamen nach Funktion (Vorgabe 25.12.2026), sie ersetzen SPI1_x, SPI2_x, REL_x aus hardware/netlist.csv. Pins wie T10 und Inbetriebnahme-Software V0.9.
 # Lage wie am Steckbrett: Display oben (Stifte links), ESP32 darunter (Antenne oben, USB unten).
@@ -73,12 +73,12 @@ R(X, 1120, 400, 1145, "#20262e")
 for y, s, z, b in ((1590, "U1", 38, 1), (1632, "ESP32-S3", 28, 1), (1666, "DevKitC-1", 24, 0), (1696, "N16R8", 24, 0)):
     T(X + 200, y, s, z, "middle", "#fff", b)
 T(X + 200, 1152, "Antenne", 20, "middle", "#cbd5e1")
-le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("CurrentMeas_Test_50_Hz", "R20", "wein", 1), 5: ("BTN_START", "S1", "tuerkis", 1), 8: ("BTN_ACK", "S2", "braun", 1), 6: ("SPI_TEMP_CS_TC2", "U5 CS", "gelb", 1),
-      7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI_TEMP_SCK", "U4, U5 CLK", "gruen", 1), 10: ("SPI_TEMP_MISO", "U4, U5 DO", "hellblau", 1),
-      11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila", 1), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
+le = {0: ("3V3", "U2 VCC, U7 VCC", "rot"), 1: ("3V3", "U2 LED, U4, U5, U6", "rot"), 2: ("EN", "U2 RESET", "orange"), 3: ("CurrentMeas_Test_50_Hz", "R20", "rot"), 5: ("BTN_START", "S1", "tuerkis", 1), 8: ("BTN_ACK", "S2", "braun", 1), 6: ("SPI_TEMP_CS_TC2", "U5 CS", "gelb", 1),
+      7: ("TP_IRQ", "U2 T_IRQ", "tuerkis"), 9: ("SPI_TEMP_SCK", "U4, U5 CLK", "gruen"), 10: ("SPI_TEMP_MISO", "U4, U5 DO", "blau"),
+      11: ("SPI_TEMP_CS_TC1", "U4 CS", "lila"), 14: ("LCD_DC", "U2 D/C", "braun"), 15: ("SPI_T_DISP_CS_LCD", "U2 CS", "violett"),
       16: ("SPI_T_DISP_MOSI", "U2 T_DIN", "blau"), 17: ("SPI_T_DISP_SCK", "U2 T_CLK", "gelb"), 18: ("SPI_T_DISP_MISO", "U2 T_OUT", "weiss"),
       19: ("SPI_T_DISP_CS_TOUCH", "U2 T_CS", "grau"), 20: ("5V", "U7 JD-VCC", "orange"), 21: ("GND", "U2, U4–U6, S1, S2", "schwarz")}
-ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6 OUT", "braun", 1), 15: ("Relay_Spare", "U7 IN4", "blau")}
+ri = {0: ("GND", "U7 GND", "schwarz"), 3: ("CurrentMeas_ADC", "U6, R21, R22", "braun"), 15: ("Relay_Spare", "U7 IN4", "blau")}
 direkt = {6: ("Relay_Ignition", "weiss"), 7: ("Relay_Valve", "grau"), 8: ("Relay_Actuator", "violett")}
 for namen, x, r, netze in (("3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5Vin G", X, -1, le),
                            ("G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G", X + 400, 1, ri)):
@@ -105,11 +105,11 @@ T(X + 200, 2436, "linke Buchse „USB“, auch für das Log", 21, "middle")
 for u, tc, ort, y0, cs, gp, c in (("U4", "TC1", "Brennkorb", 1130, "SPI_TEMP_CS_TC1", 8, "lila"), ("U5", "TC2", "Rauchrohr", 1620, "SPI_TEMP_CS_TC2", 7, "gelb")):
     R(330, y0, 280, 320, B)
     T(330, y0 - 16, f"{u} MAX31855, {ort}", 24, b=1)
-    for i, (s, net, z, k) in enumerate((("CLK", "SPI_TEMP_SCK", "U1 17", "gruen"), ("CS", cs, f"U1 {gp}", c), ("DO", "SPI_TEMP_MISO", "U1 18", "hellblau"),
+    for i, (s, net, z, k) in enumerate((("CLK", "SPI_TEMP_SCK", "U1 17", "gruen"), ("CS", cs, f"U1 {gp}", c), ("DO", "SPI_TEMP_MISO", "U1 18", "blau"),
                                         ("GND", "GND", "U1 G", "schwarz"), ("3V0 (frei)", "", "", ""), ("Vin", "3V3", "U1 3V3", "rot"))):
         y = y0 + 35 + 50 * i
         if net:
-            N(610, y, net, z, k, 1, 1)
+            N(610, y, net, z, k, 1, u == "U5")
         P(610, y, s, not net, 1)
     G("rot" if tc == "TC1" else "grau", 190, 310, y0 + 100, f"{tc}_P", 1)
     G("blau" if tc == "TC1" else "grau", 190, 310, y0 + 220, f"{tc}_N", 1)
@@ -145,7 +145,7 @@ R(2600, 230, 270, 270, B)
 T(2735, 212, "U6 Stromwandler ZHT103", 20, "middle", b=1)
 for i, (s, net, z, k) in enumerate((("VCC", "3V3", "U1 3V3", "rot"), ("OUT", "CurrentMeas_ADC", "U1 1", "braun"), ("GND", "GND", "U1 G", "schwarz"), ("GND (frei)", "", "", ""))):
     if net:
-        N(2600, 280 + 50 * i, net, z, k, -1, 1)
+        N(2600, 280 + 50 * i, net, z, k, -1)
     P(2600, 280 + 50 * i, s, not net)
 o.append(f'<circle cx="2810" cy="330" r="46" fill="#1f2937"/><circle cx="2810" cy="330" r="17" fill="#fff"/>')
 R(2760, 410, 90, 42, "#2563eb")
@@ -153,12 +153,21 @@ T(2805, 439, "Poti", 21, "middle", "#fff", 1)
 T(2620, 485, "Loch = Messleitung", 20)
 R(2600, 640, 270, 250, "#fffbeb", 3, "#b45309")
 T(2735, 622, "Prüfschleife, nur am Tisch", 20, "middle", b=1)
-for y, s, n in ((690, "R20, 220 Ω", ("CurrentMeas_Test_50_Hz", "U1 4", "wein")), (840, "W1 Ende", ("GND", "U1 G", "schwarz"))):
+for y, s, n in ((690, "R20, 220 Ω", ("CurrentMeas_Test_50_Hz", "U1 4", "rot")), (840, "W1 Ende", ("GND", "U1 G", "schwarz"))):
+    N(2600, y, *n, -1)
+    P(2600, y, s)
+T(2622, 742, "↓ TEST_R", 21, b=1)
+T(2622, 780, "W1: 3 Windungen", 21, b=1)
+T(2622, 806, "durch das Loch von U6", 20)
+
+# R21, R22: Mittelspannung fuer GPIO 1, weil OUT am Modul nur Wechselspannung liefert (gemessen 25.12.2026)
+R(2600, 980, 270, 250, "#fffbeb", 3, "#b45309")
+T(2735, 962, "Mittelspannung für U6", 20, "middle", b=1)
+for y, s, n in ((1020, "R21 oben", ("3V3", "U1 3V3", "rot")), (1105, "Mitte", ("CurrentMeas_ADC", "U1 1", "braun")), (1190, "R22 unten", ("GND", "U1 G", "schwarz"))):
     N(2600, y, *n, -1, 1)
     P(2600, y, s)
-T(2622, 742, "↓ TEST_R", 21, c=CO["wein"], b=1)
-T(2622, 780, "W1: 3–5 Windungen", 21, b=1)
-T(2622, 806, "durch das Loch von U6", 20)
+T(2622, 1070, "↕ R21 10 kΩ", 21)
+T(2622, 1155, "↕ R22 10 kΩ", 21)
 
 # Taster gegen GND, Pull-up im ESP32
 R(330, 2110, 280, 220, B)
@@ -179,15 +188,15 @@ for i, s in enumerate(("Gleicher Netzname = miteinander verbunden.", "Grau daneb
                        "SPI_T_DISP_SCK und SPI_T_DISP_MOSI: am Display gebrückt,", "zum ESP32 geht je nur eine Ader.")):
     T(75, 287 + 45 * i, s, 23, b=i == 0)
 R(50, 600, 790, 410, "#fff7ed", 3, "#c2410c")
-T(75, 647, "Neu: U4, U5, U6 und Taster anschließen", 28, c="#9a3412", b=1)
+T(75, 647, "Neu: R21, R22, U5 und Taster anschließen", 28, c="#9a3412", b=1)
 for i, s in enumerate(("USB vorher abziehen.", "Vin und VCC an 3V3, nicht an 5V. 3V0 bleibt frei.",
                        "3V3 und GND über die Schienen + und − verteilen.", "U4 und U5 sind um 180° gedreht gezeichnet.",
                        "Maßgeblich ist der Aufdruck am Modul.", "Klemme + liegt beim Aufdruck „Yellow +“.",
                        "TC1_P rot-weiß, TC1_N blau-weiß: mit Magnet prüfen!")):
     T(75, 697 + 45 * i, s, 23, b=i < 2)
 R(1990, 2210, 680, 250)
-T(2015, 2255, "Rev. T10-Tisch p", 30, b=1)
-T(2015, 2293, "Neu: CurrentMeas_ADC braun", 22, b=1)
+T(2015, 2255, "Rev. T10-Tisch q", 30, b=1)
+T(2015, 2293, "Neu: R21, R22 je 10 kΩ an Pin 1", 22, b=1)
 T(2015, 2327, "Firmware: oelofen-inbetriebnahme.yaml V0.9", 22)
 T(2015, 2361, "BOOT wirkt weiterhin wie S1, RST = Neustart", 22)
 T(2015, 2425, "Gezeichnet: Claude (KI), 25.12.2026 · Geprüft: –", 20, c="#555")
