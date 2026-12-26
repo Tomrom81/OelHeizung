@@ -33,7 +33,7 @@ header{background:#b91c1c;color:#fff;padding:12px 16px}h1{font-size:22px;margin:
 input{font-size:16px;width:100%;margin:12px 0}button{font:600 17px system-ui;background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:13px 18px}
 button:disabled{opacity:.4}progress{width:100%;height:18px;margin:14px 0}#m{font-weight:600;min-height:3em}a{color:light-dark(#1d4ed8,#8fb1ff)}
 </style></head><body><header><h1>Ölofen: Update über WLAN</h1></header><main>
-<ol><li>Am Display unten links auf die Zeile „WLAN“ tippen und das Update erlauben.</li><li>Die Datei mit der Endung <b>.ota.bin</b> auswählen.</li><li>Hochladen und danach 1 Minute nicht ausschalten.</li></ol>
+<ol><li>Am Display im Menü auf „WLAN“ und dann auf „Update erlauben“ tippen.</li><li>Die Datei mit der Endung <b>.ota.bin</b> auswählen.</li><li>Hochladen und danach 1 Minute nicht ausschalten.</li></ol>
 <p id="z">Freigabe wird geprüft …</p><input type="file" id="d" accept=".bin"><button id="b" disabled>Hochladen</button><progress id="p" max="100" value="0" hidden></progress><p id="m"></p>
 <p><a href="/">Zurück zu den Messwerten</a></p></main><script>
 const $=i=>document.getElementById(i);let frei=0,an=0;

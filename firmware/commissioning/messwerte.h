@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <ctime>
 #include "protokoll.h"
+#include "verlauf.h"
 
 namespace mess {
 
@@ -136,6 +137,7 @@ neu();lad();setInterval(neu,2000);let k=0;setInterval(()=>{if(!document.hidden&&
 #include "freertos/semphr.h"
 #include "strom_messen.h"
 #include "update_wlan.h"
+#include "wlan_einrichten.h"
 
 namespace mess {
 
@@ -158,6 +160,8 @@ static httpd_handle_t server = nullptr;
 static const char *version = "";
 static char neustart[40] = "";
 static std::atomic<int> marke{1};  // erster Satz = Neustart
+static verlauf::Liste ereignisse;
+static verlauf::Kurve kurve;
 
 inline uint32_t laufzeit() { return (uint32_t) (esp_timer_get_time() / 1000000); }
 
@@ -185,6 +189,8 @@ inline void vorbereiten(const char *v) {
   }
   free(s);
   start_nr = gesichert = gesamt;
+  for (uint32_t i = gesamt > platz ? gesamt - platz : 0, ab = i; i < gesamt; i++)
+    verlauf::vergleichen(i > ab ? &ring[(i - 1) % platz] : nullptr, ring[i % platz], i, [](const verlauf::Ereignis &e) { ereignisse.dazu(e); });
 }
 
 // Einmal pro Sekunde aus der Hauptschleife. Die Uhrzeit wird nachgetragen, sobald sie bekannt ist.
@@ -206,6 +212,7 @@ inline void schreiben(Satz s) {
   s.zeit = basis + lz;
   if (!uhr_ok) s.bits |= GESCHAETZT;
   s.marke = marke.exchange(0);
+  verlauf::vergleichen(gesamt ? &ring[(gesamt - 1) % platz] : nullptr, s, gesamt, [](const verlauf::Ereignis &e) { ereignisse.dazu(e); });
   ring[gesamt % platz] = s;
   gesamt++;
   const uint32_t offen = gesamt - gesichert;
@@ -222,6 +229,20 @@ inline void schreiben(Satz s) {
   }
   xSemaphoreGive(flash_schloss);
 }
+
+// Die drei folgenden nur aus der Hauptschleife aufrufen, sie ist die einzige, die in den Ring schreibt
+inline void kurve_neu(uint32_t dauer) {
+  if (gesamt == 0) { kurve.leeren(0, dauer); return; }
+  kurve.leeren(ring[(gesamt - 1) % platz].zeit, dauer);
+  const uint32_t n = std::min(std::min(gesamt, platz), dauer);
+  for (uint32_t i = gesamt - n; i < gesamt; i++) kurve.dazu(ring[i % platz]);
+}
+inline int ereignis_anzahl() {  // ohne die, deren Satz schon ueberschrieben ist
+  int n = (int) ereignisse.anzahl();
+  while (n > 0 && gesamt > platz && ereignisse.neuestes(n - 1).nr < gesamt - platz) n--;
+  return n;
+}
+inline const Satz &satz_von(const verlauf::Ereignis &e) { return ring[e.nr % platz]; }
 
 // Kopiert bis zu n Saetze ab laufender Nummer nr. nr wird vorgezogen, falls die alten schon ueberschrieben sind.
 inline int holen(uint32_t &nr, Satz *ziel, int n) {
@@ -240,6 +261,7 @@ inline int parameter(httpd_req_t *r, const char *name, int sonst) {
 }
 
 inline esp_err_t seite(httpd_req_t *r) {
+  if (einr::erlaubt(r)) return einr::umleiten(r);  // Handy im Einrichtungs-WLAN
   httpd_resp_set_type(r, "text/html; charset=utf-8");
   return httpd_resp_send(r, SEITE, HTTPD_RESP_USE_STRLEN);
 }
@@ -361,7 +383,8 @@ inline void server_starten() {
   c.task_priority = 1;
   c.stack_size = 8192;
   c.lru_purge_enable = true;
-  c.max_uri_handlers = 12;
+  c.max_uri_handlers = 14;
+  c.max_open_sockets = 6;  // einer von 10 bleibt fuer das DNS der WLAN-Einrichtung
   if (httpd_start(&server, &c) != ESP_OK) { server = nullptr; return; }
   const httpd_uri_t u[] = {{"/", HTTP_GET, seite, nullptr}, {"/daten.json", HTTP_GET, daten, nullptr},
                            {"/verlauf.json", HTTP_GET, verlauf, nullptr}, {"/messung.csv", HTTP_GET, csv, nullptr},
@@ -369,6 +392,7 @@ inline void server_starten() {
   for (const auto &x : u) httpd_register_uri_handler(server, &x);
   upd::version = version;
   upd::anmelden(server);
+  einr::anmelden(server);
 }
 
 }  // namespace mess

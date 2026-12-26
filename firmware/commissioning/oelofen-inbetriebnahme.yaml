@@ -1,27 +1,26 @@
-# Oelofen Inbetriebnahme V1.0 (25.12.2026) - ESPHome
+# Oelofen Inbetriebnahme V1.1 (26.12.2026) - ESPHome
 # NUR AM TISCH, OHNE 230 V, X2 abgesteckt. Keine Steuerung, keine Schutzlogik.
 # Konzept: konzept-inbetriebnahme-sw.md, Pins: Testaufbau T10
 #
 # Aufspielen:  esphome run oelofen-inbetriebnahme.yaml
 # Log ansehen: esphome logs oelofen-inbetriebnahme.yaml
 #
-# Braucht touch_kalibrierung.h, max31855_lesen.h, strom_messen.h, co_melder.h, protokoll.h, messwerte.h,
-# update_wlan.h und partitionen.csv im selben Ordner.
+# Braucht alle .h-Dateien, qrcodegen.c und partitionen.csv im selben Ordner.
 #
-# S1 oder BOOT-Taste kurz: naechster Schritt. S2: alles aus.
+# Bedienung am Display: Menue mit Monitoring, Einzeltest, Log, WLAN, Einstellungen, System (menue.h).
+# Relais schalten geht nur auf der Seite "Einzeltest". Beim Verlassen und nach 5 min ohne Eingabe gehen alle aus.
+# S1 oder BOOT-Taste kurz: oeffnet den Einzeltest, dort naechster Schritt. S2: ueberall alles aus.
 # BOOT-Taste 3 s halten: Touch kalibrieren (startet beim ersten Mal von selbst).
-# Nach der Kalibrierung: Felder K1-K4 antippen schaltet einzeln, "ALLES AUS" schaltet ab.
-# Temperatur (MAX31855: CLK 17, DO 18, CS 8 Brennkorb, CS 7 Rauchrohr) wird nur angezeigt.
-# Stromwandler (OUT an GPIO 1, VCC an 3,3 V) wird nur angezeigt. Zeile "Strom" antippen:
-# Testsignal 50 Hz an GPIO 4 ein/aus, fuer die Pruefschleife 220 Ohm + 3 Windungen.
-# CO-Melder (Option): Zeile "CO-Melder" antippen schaltet die Auswertung ein/aus, LED rot an GPIO 15, gruen an GPIO 2.
-# Wird nur angezeigt und aufgezeichnet, schaltet nichts ab.
-# Aufzeichnung: 24 h im PSRAM, mit Partition "messung" (einmal .factory.bin ueber USB) ca. 7 Tage im Flash.
-# WLAN: Diagramm, CSV und Ereignisse markieren, schaltet nichts. Zugangsdaten ueber USB eingeben (web.esphome.io,
-# "WLAN konfigurieren"), sie stehen nicht in dieser Datei. Adresse steht am Display.
-# Update ueber WLAN: Zeile "WLAN" am Display antippen und erlauben, dann http://<Adresse>/update
-# mit der .ota.bin. Startet die neue Version nicht 1 min lang sauber, kommt die alte zurueck.
 # Schritte: 0 aus, 1 K1, 2 K2, 3 K3, 4 K4, 5 K1+K2, 6 alle
+#
+# Temperatur (MAX31855: CLK 17, DO 18, CS 8 Brennkorb, CS 7 Rauchrohr) und Stromwandler (OUT an GPIO 1) werden nur angezeigt.
+# 50-Hz-Test: Signal an GPIO 4 fuer die Pruefschleife 220 Ohm + 3 Windungen.
+# CO-Melder (Option): LED rot an GPIO 15, gruen an GPIO 2, wird nur angezeigt und aufgezeichnet, schaltet nichts ab.
+# Aufzeichnung: 24 h im PSRAM, mit Partition "messung" (einmal .factory.bin ueber USB) ca. 7 Tage im Flash.
+# WLAN einrichten: am Display "WLAN", "Neu einrichten", Code mit dem Handy scannen. Oder ueber USB (web.esphome.io).
+# Zugangsdaten stehen nicht in dieser Datei. Ueber WLAN laesst sich kein Relais schalten.
+# Update ueber WLAN: am Display "WLAN", "Update erlauben", dann http://<Adresse>/update mit der .ota.bin.
+# Startet die neue Version nicht 1 min lang sauber, kommt die alte zurueck.
 
 esphome:
   name: oelofen-inbetriebnahme
@@ -33,17 +32,22 @@ esphome:
     - strom_messen.h
     - co_melder.h
     - protokoll.h
+    - verlauf.h
+    - menue.h
     - update_wlan.h
+    - qrcodegen.h
+    - qrcodegen.c
+    - wlan_einrichten.h
     - messwerte.h
   on_boot:
     priority: -100
     then:
-      - logger.log: { level: INFO, format: "START V1.0 (T10): alle Relais aus, Schritt 0" }
+      - logger.log: { level: INFO, format: "START V1.1 (T10): alle Relais aus, Schritt 0" }
       - lambda: |-
           strom::starten();
           co::aktiv = id(co_ein);
           co::starten();
-          mess::vorbereiten("V1.0");
+          mess::vorbereiten("V1.1");
       - if:
           condition:
             lambda: "return !id(kal_ok);"
@@ -59,6 +63,8 @@ esp32:
     type: esp-idf
     sdkconfig_options:   # neue Version laeuft auf Probe, bestaetigt wird sie im interval unten
       CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE: y
+      CONFIG_ESP_WIFI_SOFTAP_SUPPORT: y   # eigenes WLAN zum Einrichten
+      CONFIG_LWIP_DHCPS: y
     advanced:
       include_builtin_idf_components: [esp_adc, esp_http_server]
 
@@ -115,6 +121,34 @@ globals:
     type: bool
     restore_value: no
     initial_value: "false"
+  - id: seite            # menue::Seite
+    type: int
+    restore_value: no
+    initial_value: "0"
+  - id: ui_nr            # zaehlt jede Eingabe, loest Neuzeichnen aus
+    type: int
+    restore_value: no
+    initial_value: "0"
+  - id: zeitraum
+    type: int
+    restore_value: no
+    initial_value: "1"
+  - id: kurvenart
+    type: int
+    restore_value: no
+    initial_value: "0"
+  - id: log_seite
+    type: int
+    restore_value: no
+    initial_value: "0"
+  - id: markiert_ms
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+  - id: abschalt_min     # Relais ohne Eingabe aus, bleibt im Flash gespeichert
+    type: int
+    restore_value: yes
+    initial_value: "5"
   - id: co_ein           # CO-Melder angeschlossen, bleibt im Flash gespeichert
     type: bool
     restore_value: yes
@@ -187,19 +221,19 @@ script:
           setze(id(k4), m & 8);
           ESP_LOGI("test", "Schritt %d: K1=%d K2=%d K3=%d K4=%d", id(schritt),
                    (m >> 0) & 1, (m >> 1) & 1, (m >> 2) & 1, (m >> 3) & 1);
-  # Abschaltung nach 5 min, jeder Tastendruck startet sie neu.
+  # Abschaltung nach 1 bis 30 min (Einstellungen), jeder Tastendruck startet sie neu.
   - id: auto_aus
     mode: restart
     then:
-      - delay: 5min
-      - logger.log: { level: INFO, format: "5 min ohne Tastendruck: alles aus" }
+      - delay: !lambda "return (uint32_t) id(abschalt_min) * 60000;"
+      - logger.log: { level: INFO, format: "Abschaltzeit ohne Eingabe erreicht: alles aus" }
       - lambda: "id(schritt) = 0; id(maske) = 0; id(hand) = false; id(testsignal) = false; id(test50hz).set_level(0);"
       - script.execute: anwenden
   - id: weiter
     then:
       - if:              # waehrend Frage, Freigabe oder Update schaltet nichts
           condition:
-            lambda: "return upd::zustand != upd::ZU;"
+            lambda: "return upd::zustand != upd::ZU || einr::zustand != einr::ZU;"
           then:
             - lambda: "upd::sperren();"
             - script.stop: weiter
@@ -221,7 +255,7 @@ script:
     then:
       - script.execute: alles_aus
       - lambda: |-
-          if (upd::zustand != upd::ZU) return;
+          if (upd::zustand != upd::ZU || einr::zustand != einr::ZU) return;
           id(kal_schritt) = 0;
           id(kal_hinweis) = false;
           touchkal::sammler.leeren();
@@ -231,7 +265,7 @@ script:
     then:
       - delay: 3s
       - script.execute: kal_start
-  # Kurzer Druck: in der Kalibrierung abbrechen, sonst naechster Schritt.
+  # Kurzer Druck: in der Kalibrierung abbrechen, sonst Einzeltest oeffnen, dort naechster Schritt.
   - id: taste_kurz
     then:
       - if:
@@ -240,7 +274,13 @@ script:
           then:
             - lambda: "id(kal_schritt) = -1;"
           else:
-            - script.execute: weiter
+            - if:
+                condition:
+                  lambda: "return id(seite) == menue::TEST || upd::zustand != upd::ZU || einr::zustand != einr::ZU;"
+                then:
+                  - script.execute: weiter
+                else:
+                  - lambda: "id(seite) = menue::TEST; id(ui_nr)++;"
   # Kalibrierung: Auswertung nach dem Loslassen.
   - id: touch_fertig
     then:
@@ -272,7 +312,7 @@ script:
             id(kal_schritt) = id(kal_ok) ? -1 : ZIELE;
             return;
           }
-  # Schaltfelder: wirkt schon beim Druecken.
+  # Felder am Display: wirkt schon beim Druecken. Welches Feld getroffen ist, entscheidet menue.h.
   - id: touch_druck
     parameters:
       rx: float
@@ -283,42 +323,70 @@ script:
           float px, py;
           touchkal::umrechnen(id(kal_k), rx, ry, px, py);
           ESP_LOGI("touch", "Bildpunkt x=%.0f y=%.0f nach %d ms", px, py, id(reaktion_ms));
+          id(ui_nr)++;
           if (upd::zustand != upd::ZU) {           // Update-Bild: rechts ja, links nein
             if (py < 150) return;
             if (upd::zustand == upd::FRAGE && px > 165) upd::freigeben();
             else if (px < 155) upd::sperren();
             return;
           }
-          if (px < 200 && py >= 212 && wifi::global_wifi_component->is_connected() && !upd::auf_probe()) {
-            id(alles_aus).execute();
-            upd::frei_bis = upd::jetzt_ms() + 30000;
-            upd::zustand = upd::FRAGE;
+          if (einr::zustand != einr::ZU) {
+            if (einr::zustand != einr::SUCHE && px > 200 && py > 190) einr::schliessen();
             return;
           }
-          if (px >= 205 && py >= 178) { id(alles_aus).execute(); return; }
-          if (py >= 150 && py < 176) {
-            id(testsignal) = !id(testsignal);
-            id(test50hz).set_level(id(testsignal) ? 0.5f : 0.0f);
-            ESP_LOGI("strom", "Testsignal 50 Hz %s", id(testsignal) ? "EIN" : "aus");
-            id(auto_aus).execute();
-            return;
-          }
-          if (px < 200 && py >= 194 && py < 212) {
-            id(co_ein) = !id(co_ein);
-            co::aktiv = id(co_ein);
-            ESP_LOGI("co", "CO-Melder %s", id(co_ein) ? "EIN" : "aus");
-            return;
-          }
-          if (py < 56 || py > 116) return;
-          for (int i = 0; i < 4; i++) {
-            const int x = 8 + i * 77;
-            if (px >= x && px < x + 72) {
-              id(maske) ^= 1 << i;
+          menue::Stand st;
+          st.seite = (menue::Seite) id(seite);
+          st.wlan = wifi::global_wifi_component->is_connected();
+          st.probe = upd::auf_probe();
+          const auto t = menue::druck(st, px, py);
+          switch (t.a) {
+            case menue::ALLES_AUS: id(alles_aus).execute(); break;
+            case menue::ZURUECK:
+              if (id(seite) == menue::TEST) id(alles_aus).execute();
+              id(seite) = id(seite) == menue::MARKIEREN ? menue::MONITOR : menue::MENUE;
+              break;
+            case menue::OEFFNEN: id(seite) = t.wert; id(log_seite) = 0; break;
+            case menue::RELAIS:
+              id(maske) ^= 1 << t.wert;
               id(hand) = true;
               id(schritt) = 0;
               id(anwenden).execute();
               id(auto_aus).execute();
+              break;
+            case menue::SCHRITT: id(weiter).execute(); break;
+            case menue::TESTSIGNAL:
+              id(testsignal) = !id(testsignal);
+              id(test50hz).set_level(id(testsignal) ? 0.5f : 0.0f);
+              ESP_LOGI("strom", "Testsignal 50 Hz %s", id(testsignal) ? "EIN" : "aus");
+              id(auto_aus).execute();
+              break;
+            case menue::ZEITRAUM: id(zeitraum) = (id(zeitraum) + 1) % verlauf::DAUERN; break;
+            case menue::KURVE: id(kurvenart) ^= 1; break;
+            case menue::MARKE:
+              mess::marke = t.wert;
+              id(markiert_ms) = millis();
+              id(seite) = menue::MONITOR;
+              break;
+            case menue::AELTER: id(log_seite)++; break;      // begrenzt beim Zeichnen
+            case menue::NEUER: if (id(log_seite) > 0) id(log_seite)--; break;
+            case menue::NEU_EINRICHTEN: id(alles_aus).execute(); einr::anfragen(); break;
+            case menue::UPDATE:
+              id(alles_aus).execute();
+              upd::frei_bis = upd::jetzt_ms() + 30000;
+              upd::zustand = upd::FRAGE;
+              break;
+            case menue::KALIBRIEREN: id(kal_start).execute(); break;
+            case menue::CO_SCHALTER:
+              id(co_ein) = !id(co_ein);
+              co::aktiv = id(co_ein);
+              ESP_LOGI("co", "CO-Melder %s", id(co_ein) ? "EIN" : "aus");
+              break;
+            case menue::ABSCHALTZEIT: {
+              const int m = id(abschalt_min);
+              id(abschalt_min) = m < 5 ? 5 : m < 15 ? 15 : m < 30 ? 30 : 1;
+              break;
             }
+            default: break;
           }
 
 interval:
@@ -352,6 +420,7 @@ interval:
             snprintf(mess::neustart, sizeof(mess::neustart), "%.39s", id(neustartgrund).state.c_str());
             mess::schreiben(m);
           }
+          if (einr::schleife()) mess::server_starten();
           if (upd::rest_s() == 0) upd::sperren();
           if (upd::zustand != upd::FERTIG) { fertig_seit = 0; return; }
           if (fertig_seit == 0) fertig_seit = millis();
@@ -379,13 +448,27 @@ interval:
             tc::text(tc::werte[i], text, sizeof(text));
             ESP_LOGI("temp", "TC%d %s: %s, roh %08X", i + 1, i ? "Rauchrohr" : "Brennkorb", text, (unsigned) roh);
           }
+  # Kurve fuer das Monitoring nachrechnen, bei 24 h seltener
+  - interval: 200ms
+    then:
+      - lambda: |-
+          static const uint32_t TAKT[verlauf::DAUERN] = {2000, 5000, 20000, 60000};
+          static int alt = -1;
+          static uint32_t zuletzt = 0;
+          if (id(seite) != menue::MONITOR) { alt = -1; return; }
+          const int z = id(zeitraum);
+          if (z == alt && millis() - zuletzt < TAKT[z]) return;
+          if (z != alt) id(ui_nr)++;
+          alt = z;
+          zuletzt = millis();
+          mess::kurve_neu(verlauf::DAUER[z]);
   # Touch abfragen und Bild nur bei Aenderung (sonst 1x pro s) zeichnen. Zeichnen blockiert die Abfrage.
   - interval: 20ms
     then:
       - lambda: |-
           static uint32_t frei_seit = 0, frei_zuletzt = 0, gezeichnet = 0;
           static bool gemeldet = false, frei = true;
-          static int bild_alt = -1;
+          static uint64_t bild_alt = UINT64_MAX;
           auto &sam = touchkal::sammler;
           const uint32_t jetzt = millis();
           const bool kal = id(kal_schritt) >= 0;
@@ -407,10 +490,10 @@ interval:
             // Erst nach 120 ms ohne Druck wieder bereit, sonst schaltet ein Wackler doppelt.
             else if (gemeldet && jetzt - frei_seit >= 120) { gemeldet = false; sam.leeren(); }
           }
-          const int bild = (id(kal_schritt) + 1) | id(schritt) << 3 | id(maske) << 6 | id(hand) << 10 |
+          const uint64_t bild = (uint64_t) (id(ui_nr) & 0xFFFF) << 32 | (uint64_t) einr::zustand << 48 | (uint32_t) ((id(kal_schritt) + 1) | id(schritt) << 3 | id(maske) << 6 | id(hand) << 10 |
                            id(kal_hinweis) << 11 | id(s1).state << 12 | id(s2).state << 13 |
                            id(boot_taste).state << 14 | gemeldet << 15 | id(testsignal) << 18 | co::status << 22 | (int) upd::zustand << 19 |
-                           (id(kal_schritt) >= 0 ? (int) sam.aktiv << 16 | (int) (sam.n >= 14) << 17 : 0);
+                           (id(kal_schritt) >= 0 ? (int) sam.aktiv << 16 | (int) (sam.n >= 14) << 17 : 0));
           if (bild != bild_alt || (!sam.aktiv && jetzt - gezeichnet >= 1000)) {
             bild_alt = bild;
             gezeichnet = jetzt;
@@ -424,7 +507,7 @@ binary_sensor:
     pin: { number: GPIO6, mode: { input: true, pullup: true }, inverted: true }
     filters: [ delayed_on_off: 30ms ]
     on_press:
-      - script.execute: weiter
+      - script.execute: taste_kurz
   - platform: gpio
     id: s2
     internal: true
@@ -484,9 +567,6 @@ display:
     lambda: |-
       const auto weiss = Color(255, 255, 255), grau = Color(110, 110, 110);
       const auto orange = Color(255, 150, 0), schwarz = Color(0, 0, 0), rot = Color(200, 0, 0);
-      static const char *const NAME[7] = {"Alles aus", "K1 Zündung", "K2 Ölventil", "K3 Groß/Klein",
-                                          "K4 Reserve", "K1 + K2", "Alle Relais"};
-
       const auto blau = Color(0, 200, 255);
       const auto &sam = touchkal::sammler;
 
@@ -517,7 +597,7 @@ display:
 
       if (upd::zustand != upd::ZU) {
         const int uz = upd::zustand;
-        it.print(160, 24, id(f_gross), orange, TextAlign::CENTER, "Update über WLAN");
+        it.print(160, 24, id(f_gross), orange, TextAlign::CENTER, co::status == co::ALARM ? "CO-ALARM – LÜFTEN!" : "Update über WLAN");
         it.print(160, 54, id(f_klein), weiss, TextAlign::CENTER, "Alle Relais sind aus.");
         if (uz == upd::FRAGE) {
           it.print(160, 98, id(f_gross), weiss, TextAlign::CENTER, "Update 5 min erlauben?");
@@ -540,58 +620,97 @@ display:
         return;
       }
 
-      it.filled_rectangle(0, 0, 320, 28, rot);
-      it.print(160, 14, id(f_gross), weiss, TextAlign::CENTER, co::status == co::ALARM ? "CO-ALARM - LÜFTEN!" : "TISCHTEST - OHNE 230 V");
-      if (id(hand)) it.print(8, 29, id(f_gross), weiss, "Schalten per Touch");
-      else it.printf(8, 29, id(f_gross), weiss, "Schritt %d: %s", id(schritt), NAME[id(schritt)]);
+      // Zeichenflaeche fuer menue.h
+      struct Flaeche {
+        display::Display &it;
+        display::BaseFont *klein, *gross;
+        static Color farbe(menue::Farbe f) {
+          static const uint32_t C[] = {0xFFFFFF, 0x5A606A, 0x262C36, 0xFF9600, 0x000000, 0xC80000, 0x1E64E6, 0x1EBEAA, 0xAA82FF, 0xA5ACB6};
+          return Color(C[f]);
+        }
+        void flaeche(int x, int y, int b, int h, menue::Farbe f) { it.filled_rectangle(x, y, b, h, farbe(f)); }
+        void linie(int a, int b, int c, int d, menue::Farbe f) { it.line(a, b, c, d, farbe(f)); }
+        void text(int x, int y, bool g, menue::Farbe f, menue::Lage l, const char *t) {
+          it.print(x, y, g ? gross : klein, farbe(f), l == menue::LINKS ? TextAlign::TOP_LEFT : l == menue::MITTE ? TextAlign::CENTER : TextAlign::TOP_RIGHT, t);
+        }
+        void qr(int x, int y, int m) {
+          const int n = qrcodegen_getSize(einr::qr);
+          for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
+            if (qrcodegen_getModule(einr::qr, i, j)) it.filled_rectangle(x + i * m, y + j * m, m, m, Color(0, 0, 0));
+        }
+      } bild{it, id(f_klein), id(f_gross)};
 
-      const bool ein[4] = {id(k1).state, id(k2).state, id(k3).state, id(k4).state};
-      for (int i = 0; i < 4; i++) {
-        const int x = 8 + i * 77;
-        it.filled_rectangle(x, 60, 72, 52, ein[i] ? orange : grau);
-        const auto farbe = ein[i] ? schwarz : weiss;
-        it.printf(x + 36, 76, id(f_gross), farbe, TextAlign::CENTER, "K%d", i + 1);
-        it.print(x + 36, 99, id(f_klein), farbe, TextAlign::CENTER, ein[i] ? "EIN" : "aus");
+      const bool online = wifi::global_wifi_component->is_connected();
+      char ip[network::IP_ADDRESS_BUFFER_SIZE] = "";
+      if (online) wifi::global_wifi_component->get_ip_addresses()[0].str_to(ip);
+      if (einr::zustand != einr::ZU) {
+        menue::einrichten(bild, {einr::zustand, einr::NAME, einr::passwort, einr::netz, ip, einr::rest_s()});
+        if (co::status == co::ALARM) { menue::Stand a; a.co = co::ALARM; menue::kopf(bild, a); }
+        return;
       }
 
-      for (int i = 0; i < 2; i++) {
-        char text[64];
-        tc::text(tc::werte[i], text, sizeof(text));
-        const auto farbe = tc::werte[i].status == tc::OK ? weiss : tc::werte[i].status == tc::FEHLT ? grau : orange;
-        it.print(8, 114 + i * 20, id(f_klein), farbe, i ? "Rauchrohr:" : "Brennkorb:");
-        it.print(96, 114 + i * 20, id(f_klein), farbe, text);
+      menue::Stand st;
+      st.seite = (menue::Seite) id(seite);
+      const auto zeit = id(uhr).now();
+      if (zeit.is_valid()) snprintf(st.uhr, sizeof(st.uhr), "%02d:%02d", zeit.hour, zeit.minute);
+      else snprintf(st.uhr, sizeof(st.uhr), "--:--");
+      st.schritt = id(schritt);
+      st.hand = id(hand);
+      st.relais[0] = id(k1).state;
+      st.relais[1] = id(k2).state;
+      st.relais[2] = id(k3).state;
+      st.relais[3] = id(k4).state;
+      st.testsignal = id(testsignal);
+      st.s1 = id(s1).state;
+      st.s2 = id(s2).state;
+      st.boot = id(boot_taste).state;
+      for (int i = 0; i < 2; i++) { st.tc[i] = tc::werte[i].status; st.grad[i] = tc::werte[i].fuehler; }
+      const auto w = strom::lesen();
+      st.strom = w.status;
+      st.mv = w.eff_mv;
+      st.ma = w.eff_mv / strom::MV_JE_MA;
+      st.co = co::status;
+      st.zeitraum = id(zeitraum);
+      st.kurve = id(kurvenart);
+      st.k = &mess::kurve;
+      st.markiert = id(markiert_ms) != 0 && millis() - id(markiert_ms) < 3000;
+      st.log_n = mess::ereignis_anzahl();
+      st.log_seiten = std::max(1, (st.log_n + 6) / 7);
+      if (id(log_seite) >= st.log_seiten) id(log_seite) = st.log_seiten - 1;
+      st.log_seite = id(log_seite);
+      if (st.seite == menue::LOG) {
+        const uint32_t jetzt = ::time(nullptr);
+        for (int i = 0; i < 7 && st.log_seite * 7 + i < st.log_n; i++) {
+          const auto &e = mess::ereignisse.neuestes(st.log_seite * 7 + i);
+          const auto &satz = mess::satz_von(e);
+          verlauf::zeit_text(satz.zeit, jetzt, satz.bits & mess::GESCHAETZT, st.log[i].zeit, sizeof(st.log[i].zeit));
+          verlauf::text(e, st.log[i].text, sizeof(st.log[i].text));
+          st.log[i].dringend = verlauf::dringend(e);
+        }
       }
-
-      {
-        const auto w = strom::lesen();
-        char text[64];
-        strom::text(w, text, sizeof(text));
-        const auto farbe = w.status == strom::FEHLT ? grau : w.status == strom::OK ? weiss : orange;
-        it.print(8, 154, id(f_klein), id(testsignal) ? blau : farbe, id(testsignal) ? "Strom Test:" : "Strom:");
-        it.print(96, 154, id(f_klein), farbe, text);
+      st.wlan = online;
+      st.wlan_da = wifi::global_wifi_component->has_sta();
+      if (st.seite == menue::WLAN && online) {
+        char ssid[wifi::SSID_BUFFER_SIZE];
+        snprintf(st.ssid, sizeof(st.ssid), "%s", wifi::global_wifi_component->wifi_ssid_to(ssid));
+        st.rssi = wifi::global_wifi_component->wifi_rssi();
       }
-
-      it.printf(8, 178, id(f_klein), weiss, "S1: %s  S2: %s  BOOT: %s",
-                id(s1).state ? "EIN" : "-", id(s2).state ? "EIN" : "-", id(boot_taste).state ? "EIN" : "-");
+      snprintf(st.ip, sizeof(st.ip), "%s", ip);
       const unsigned t = millis() / 1000;
-      const int cs = co::status;
-      const auto cf = cs == co::AUS || cs == co::WARTET ? grau : cs == co::OK ? weiss : orange;
-      it.printf(8, 198, id(f_klein), cf, "CO-Melder: %s", cs == co::WARTET ? "wartet" : cs == co::STILL ? "kein Signal" : cs == co::GESTOERT ? "gestört" : co::TEXT[cs]);
       static bool probe = upd::auf_probe();
-      if (probe && t > 62) probe = upd::auf_probe();
-      if (probe) {
-        it.print(8, 218, id(f_klein), orange, "Neue Version: nicht aus!");
-      } else if (wifi::global_wifi_component->is_connected()) {
-        char ip[network::IP_ADDRESS_BUFFER_SIZE];
-        it.printf(8, 218, id(f_klein), weiss, "WLAN: %s  V1.0", wifi::global_wifi_component->get_ip_addresses()[0].str_to(ip));
-      } else {
-        it.print(8, 218, id(f_klein), grau, wifi::global_wifi_component->has_sta() ? "WLAN: sucht" : "WLAN: nicht eingerichtet");
-      }
-
-      it.filled_rectangle(212, 180, 100, 34, rot);
-      it.print(262, 197, id(f_klein), weiss, TextAlign::CENTER, "ALLES AUS");
-      if (id(kal_ok)) it.printf(312, 218, id(f_klein), weiss, TextAlign::TOP_RIGHT, "%.0f px / %d ms", id(kal_fehler), id(reaktion_ms));
-      else it.print(312, 218, id(f_klein), orange, TextAlign::TOP_RIGHT, "Touch: nein");
+      if (probe && t > 60) probe = upd::auf_probe();
+      st.probe = probe;
+      st.abschalt_min = id(abschalt_min);
+      st.touch_px = id(kal_fehler);
+      st.touch_ms = id(reaktion_ms);
+      st.version = mess::version;
+      snprintf(st.neustart, sizeof(st.neustart), "%s", mess::neustart);
+      st.laufzeit = mess::laufzeit();
+      st.ram_kb = heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024;
+      st.psram_kb = heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024;
+      st.flash = mess::flash.da();
+      st.flash_tage = mess::flash.platz() / 86400;
+      menue::malen(bild, st);
 
       if (id(kal_ok) && sam.n > 2) {
         float px, py;
